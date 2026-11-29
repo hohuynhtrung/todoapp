@@ -30,7 +30,7 @@ export default function LoginPage() {
 
     try {
       await login({ email: email.trim(), password });
-      navigate("/app", { replace: true });
+      navigate("/app/inbox", { replace: true });
     } catch (err) {
       const fe = getFieldErrors(err);
       setFieldErrors(fe);

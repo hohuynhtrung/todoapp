@@ -12,6 +12,6 @@ export default function GuestRoute() {
       </div>
     );
   }
-  if (status === "authenticated") return <Navigate to="/app" replace />;
+  if (status === "authenticated") return <Navigate to="/app/inbox" replace />;
   return <Outlet />;
 }
