@@ -1,29 +1,62 @@
-import { useState } from "react";
-import type { FormEvent } from "react";
-import AuthLayout from "@/layouts/AuthLayout";
-import { EyeButton, fieldBox } from "@/pages/Auth/Login/LoginPage";
-
-const inputClass =
-  "mt-1 w-full bg-transparent text-[15px] text-[#202020] placeholder:text-[#202020]/40 outline-none";
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import AuthLayout from "@/components/auth/AuthLayout";
+import FormField from "@/components/auth/FormField";
+import FormAlert from "@/components/auth/FormAlert";
+import { primaryButton } from "@/components/auth/styles";
+import { authApi } from "@/api/auth.api";
+import { ApiError, getErrorMessage, getFieldErrors } from "@/api/errors";
 
 export default function SignUpPage() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
-  const handleSubmit = (e: FormEvent) => {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirm: "",
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const update =
+    (key: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) =>
+      setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (password !== confirm) {
-      setError("Passwords do not match.");
+    setError("");
+    setFieldErrors({});
+
+    // Kiểm tra phía client trước khi gọi API
+    if (form.password.length < 8) {
+      setFieldErrors({ password: "Password must be at least 8 characters" });
       return;
     }
-    setError("");
-    // TODO: gọi API đăng ký
-    console.log({ name, email, password });
+    if (form.password !== form.confirm) {
+      setFieldErrors({ confirm: "Passwords do not match" });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const email = form.email.trim();
+      await authApi.register({
+        name: form.name.trim(),
+        email,
+        password: form.password,
+      });
+      navigate("/auth/check-email", { state: { email }, replace: true });
+    } catch (err) {
+      const fe = getFieldErrors(err);
+      if (err instanceof ApiError && err.code === "EMAIL_TAKEN")
+        fe.email = getErrorMessage(err);
+      setFieldErrors(fe);
+      if (Object.keys(fe).length === 0) setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -31,82 +64,54 @@ export default function SignUpPage() {
       <h1 className="text-3xl font-bold text-[#202020]">Sign up</h1>
 
       <form onSubmit={handleSubmit} className="mt-10 space-y-3.5">
-        <label className={fieldBox}>
-          <span className="block text-xs font-medium text-[#202020]">Name</span>
-          <input
-            type="text"
-            required
-            autoComplete="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Enter your name..."
-            className={inputClass}
-          />
-        </label>
+        <FormField
+          label="Name"
+          required
+          autoComplete="name"
+          placeholder="Enter your name..."
+          value={form.name}
+          onChange={update("name")}
+          error={fieldErrors.name}
+        />
+        <FormField
+          label="Email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="Enter your email..."
+          value={form.email}
+          onChange={update("email")}
+          error={fieldErrors.email}
+        />
+        <FormField
+          label="Password"
+          type="password"
+          required
+          autoComplete="new-password"
+          placeholder="Enter your password..."
+          value={form.password}
+          onChange={update("password")}
+          error={fieldErrors.password}
+        />
+        <FormField
+          label="Re-enter password"
+          type="password"
+          required
+          autoComplete="new-password"
+          placeholder="Re-enter your password..."
+          value={form.confirm}
+          onChange={update("confirm")}
+          error={fieldErrors.confirm}
+        />
 
-        <label className={fieldBox}>
-          <span className="block text-xs font-medium text-[#202020]">
-            Email
-          </span>
-          <input
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your email..."
-            className={inputClass}
-          />
-        </label>
-
-        <label className={`${fieldBox} relative`}>
-          <span className="block text-xs font-medium text-[#202020]">
-            Password
-          </span>
-          <input
-            type={showPassword ? "text" : "password"}
-            required
-            minLength={8}
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password..."
-            className={`${inputClass} pr-8`}
-          />
-          <EyeButton
-            visible={showPassword}
-            onToggle={() => setShowPassword((v) => !v)}
-          />
-        </label>
-
-        <label
-          className={`${fieldBox} relative ${error ? "border-[#d1372a]!" : ""}`}
-        >
-          <span className="block text-xs font-medium text-[#202020]">
-            Re-enter password
-          </span>
-          <input
-            type={showConfirm ? "text" : "password"}
-            required
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            placeholder="Re-enter your password..."
-            className={`${inputClass} pr-8`}
-          />
-          <EyeButton
-            visible={showConfirm}
-            onToggle={() => setShowConfirm((v) => !v)}
-          />
-        </label>
-
-        {error && <p className="text-xs text-[#d1372a]">{error}</p>}
+        {error && <FormAlert>{error}</FormAlert>}
 
         <button
           type="submit"
-          className="mt-1 w-full rounded-md bg-[#d1372a] py-2.5 text-base font-semibold text-white transition-colors hover:bg-[#b82e22]"
+          disabled={loading}
+          className={`${primaryButton} mt-1`}
         >
-          Sign up
+          {loading ? "Creating account..." : "Sign up"}
         </button>
       </form>
 
@@ -124,9 +129,9 @@ export default function SignUpPage() {
 
       <div className="mt-6 border-t border-[#202020]/10 pt-6 text-center text-xs text-[#202020]">
         Already have an account?{" "}
-        <a href="/auth/login" className="text-[#d1372a] underline">
+        <Link to="/auth/login" className="text-[#d1372a] underline">
           Log in
-        </a>
+        </Link>
       </div>
     </AuthLayout>
   );
