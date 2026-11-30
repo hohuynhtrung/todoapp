@@ -7,7 +7,7 @@ export default function InboxPage() {
     <div className="flex min-h-full flex-col">
       <PageTopBar />
 
-      <div className="mx-auto w-full max-w-[800px] flex-1 px-6 pb-16">
+      <div className="mx-auto w-full max-w-200 flex-1 px-6 pb-16">
         <header className="mt-2 flex items-center gap-3">
           <InboxIcon width={22} height={22} className="text-[#dc4c3e]" />
           <h1 className="text-[26px] font-bold leading-none">Inbox</h1>

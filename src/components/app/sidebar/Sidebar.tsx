@@ -1,3 +1,4 @@
+import { NavLink } from "react-router-dom";
 import IconButton from "../IconButton";
 import {
   BellIcon,
@@ -41,9 +42,20 @@ export default function Sidebar({ sidebar }: Props) {
         <div className="flex h-14 shrink-0 items-center justify-between gap-2 px-3">
           <UserMenu />
           <div className="flex shrink-0 items-center gap-0.5">
-            <IconButton label="Notifications">
+            <NavLink
+              to="/app/notifications"
+              aria-label="Notifications"
+              title="Notifications"
+              className={({ isActive }) =>
+                `flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
+                  isActive
+                    ? "bg-[#ffefe5] text-[#c4302b]"
+                    : "text-[#202020]/60 hover:bg-[#202020]/[0.07] hover:text-[#202020]"
+                }`
+              }
+            >
               <BellIcon />
-            </IconButton>
+            </NavLink>
             <IconButton label="Close sidebar" onClick={toggle}>
               <SidebarToggleIcon />
             </IconButton>
@@ -55,7 +67,7 @@ export default function Sidebar({ sidebar }: Props) {
           <div className="flex items-center justify-between gap-1">
             <button
               type="button"
-              className="group flex h-[34px] flex-1 items-center gap-2.5 rounded-lg px-2 text-[14px] font-semibold text-[#c4302b] hover:bg-[#202020]/[0.06]"
+              className="group flex h-8.5 flex-1 items-center gap-2.5 rounded-lg px-2 text-[14px] font-semibold text-[#c4302b] hover:bg-[#202020]/6"
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#dc4c3e] text-white">
                 <PlusIcon width={16} height={16} />
@@ -104,9 +116,9 @@ export default function Sidebar({ sidebar }: Props) {
             <li>
               <a
                 href="#"
-                className="flex h-[34px] items-center gap-2.5 rounded-lg px-2 text-[14px] hover:bg-[#202020]/[0.06]"
+                className="flex h-8.5 items-center gap-2.5 rounded-lg px-2 text-[14px] hover:bg-[#202020]/6"
               >
-                <span className="h-6 w-6 shrink-0 rounded-md bg-gradient-to-br from-[#ff9a3c] to-[#e8590c]" />
+                <span className="h-6 w-6 shrink-0 rounded-md bg-linear-to-br from-[#ff9a3c] to-[#e8590c]" />
                 <span className="truncate">Todoist Automations</span>
                 <span className="rounded bg-[#fdebcf] px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#a05a00]">
                   BETA
@@ -117,9 +129,9 @@ export default function Sidebar({ sidebar }: Props) {
             <li>
               <a
                 href="#"
-                className="flex h-[34px] items-center gap-2.5 rounded-lg px-2 text-[14px] hover:bg-[#202020]/[0.06]"
+                className="flex h-8.5 items-center gap-2.5 rounded-lg px-2 text-[14px] hover:bg-[#202020]/6"
               >
-                <span className="h-6 w-6 shrink-0 rounded-full bg-gradient-to-br from-[#8f8cff] to-[#4b49d8]" />
+                <span className="h-6 w-6 shrink-0 rounded-full bg-linear-to-br from-[#8f8cff] to-[#4b49d8]" />
                 <span className="truncate">Todoist Comms</span>
                 <ExternalLinkIcon className="ml-auto shrink-0 text-[#202020]/50" />
               </a>

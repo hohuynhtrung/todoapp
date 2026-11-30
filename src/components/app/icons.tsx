@@ -121,3 +121,10 @@ export const CommentIcon = (p: IconProps) => (
     <path d="M5.500 5h13A1.500 1.500 0 0 1 20 6.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4 3.500V16H5.500A1.500 1.500 0 0 1 4 14.500v-8A1.500 1.500 0 0 1 5.500 5z" />
   </svg>
 );
+
+export const MarkReadIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M3.500 10.500l2.800 2.800 5.200-6.300" />
+    <path d="M14 8h6.500M12.500 13h8M8 18h12.500" />
+  </svg>
+);
