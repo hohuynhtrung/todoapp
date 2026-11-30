@@ -1,17 +1,33 @@
+import { useCallback, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "@/components/app/sidebar/Sidebar";
 import IconButton from "@/components/app/IconButton";
+import CommandMenu from "@/components/app/command-menu/CommandMenu";
 import { SidebarToggleIcon } from "@/components/app/icons";
 import { useResizableSidebar } from "@/hooks/useResizableSidebar";
 
 export default function AppLayout() {
   const sidebar = useResizableSidebar();
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const openSearch = useCallback(() => setSearchOpen(true), []);
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((open) => !open);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <div className="flex h-screen overflow-hidden bg-white text-[#202020]">
-      <Sidebar sidebar={sidebar} />
+      <Sidebar sidebar={sidebar} onOpenSearch={openSearch} />
 
-      {/* Các trang của /app hiển thị ở đây */}
       <main className="relative min-w-0 flex-1 overflow-y-auto">
         {sidebar.collapsed && (
           <IconButton
@@ -24,6 +40,12 @@ export default function AppLayout() {
         )}
         <Outlet />
       </main>
+
+      <CommandMenu
+        open={searchOpen}
+        onClose={closeSearch}
+        toggleSidebar={sidebar.toggle}
+      />
     </div>
   );
 }

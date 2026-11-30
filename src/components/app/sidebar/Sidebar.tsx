@@ -17,12 +17,15 @@ import { SidebarButton, SidebarLink } from "./SidebarNavItem";
 import UserMenu from "./UserMenu";
 import type { useResizableSidebar } from "@/hooks/useResizableSidebar";
 
-type Props = { sidebar: ReturnType<typeof useResizableSidebar> };
+type Props = {
+  sidebar: ReturnType<typeof useResizableSidebar>;
+  onOpenSearch: () => void;
+};
 
 const sectionTitle =
   "px-3 pb-1 pt-6 text-[14px] font-semibold text-[#202020]/60";
 
-export default function Sidebar({ sidebar }: Props) {
+export default function Sidebar({ sidebar, onOpenSearch }: Props) {
   const { width, collapsed, isDragging, toggle, resizeHandleProps } = sidebar;
   const today = new Date().getDate();
 
@@ -85,7 +88,11 @@ export default function Sidebar({ sidebar }: Props) {
           {/* Menu chính */}
           <ul className="mt-3 space-y-0.5">
             <li>
-              <SidebarButton icon={<SearchIcon />} label="Search" />
+              <SidebarButton
+                icon={<SearchIcon />}
+                label="Search"
+                onClick={onOpenSearch}
+              />
             </li>
             <li>
               <SidebarLink to="/app/inbox" icon={<InboxIcon />} label="Inbox" />
