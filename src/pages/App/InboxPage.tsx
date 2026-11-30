@@ -1,8 +1,16 @@
 import PageTopBar from "@/components/app/PageTopBar";
 import InboxEmptyState from "@/components/app/inbox/InboxEmptyState";
+import AddTaskInline from "@/components/app/tasks/AddTaskInline";
+import TaskList from "@/components/app/tasks/TaskList";
+import TasksGate from "@/components/app/tasks/TasksGate";
 import { InboxIcon } from "@/components/app/icons";
+import { useQuickAdd } from "@/contexts/quick-add-context";
+import { useTasks } from "@/contexts/tasks-context";
 
 export default function InboxPage() {
+  const { tasks, status, reload } = useTasks();
+  const { open: openQuickAdd } = useQuickAdd();
+
   return (
     <div className="flex min-h-full flex-col">
       <PageTopBar />
@@ -13,8 +21,16 @@ export default function InboxPage() {
           <h1 className="text-[26px] font-bold leading-none">Inbox</h1>
         </header>
 
-        {/* TODO: khi có API tasks, nếu có task thì hiển thị danh sách, rỗng mới hiện empty state */}
-        <InboxEmptyState />
+        <TasksGate status={status} onRetry={reload}>
+          {tasks.length > 0 ? (
+            <div className="mt-4">
+              <TaskList tasks={tasks} />
+              <AddTaskInline />
+            </div>
+          ) : (
+            <InboxEmptyState onAddTask={() => openQuickAdd()} />
+          )}
+        </TasksGate>
       </div>
     </div>
   );

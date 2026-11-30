@@ -16,6 +16,7 @@ export type CommandGroup = { id: string; label?: string; commands: Command[] };
 type Context = {
   navigate: NavigateFunction;
   toggleSidebar: () => void;
+  openQuickAdd: () => void;
   recent: RecentId[];
 };
 
@@ -34,6 +35,7 @@ const RECENT_META: Record<
 export function buildCommandGroups({
   navigate,
   toggleSidebar,
+  openQuickAdd,
   recent,
 }: Context): CommandGroup[] {
   const go = (path: string) => () => navigate(path);
@@ -128,6 +130,7 @@ export function buildCommandGroups({
           label: "Add task",
           icon: "add",
           shortcut: combo("Q"),
+          run: () => openQuickAdd(),
         },
         {
           id: "add-project",

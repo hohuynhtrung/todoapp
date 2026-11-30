@@ -10,9 +10,9 @@ import CheckEmailPage from "@/pages/Auth/CheckEmail/CheckEmailPage";
 import VerifyEmailPage from "@/pages/Auth/VerifyEmail/VerifyEmailPage";
 import AppLayout from "@/layouts/AppLayout";
 import InboxPage from "@/pages/App/InboxPage";
-import ComingSoonPage from "@/pages/App/ComingSoonPage";
 import TodayPage from "@/pages/App/TodayPage";
 import NotificationsPage from "@/pages/App/NotificationsPage";
+import UpcomingPage from "@/pages/App/UpcomingPage";
 
 function App() {
   return (
@@ -37,10 +37,7 @@ function App() {
               <Route index element={<Navigate to="/app/inbox" replace />} />
               <Route path="inbox" element={<InboxPage />} />
               <Route path="today" element={<TodayPage />} />
-              <Route
-                path="upcoming"
-                element={<ComingSoonPage title="Upcoming" />}
-              />
+              <Route path="upcoming" element={<UpcomingPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="*" element={<Navigate to="/app/inbox" replace />} />
             </Route>

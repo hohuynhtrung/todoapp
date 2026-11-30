@@ -5,8 +5,11 @@ import IconButton from "@/components/app/IconButton";
 import CommandMenu from "@/components/app/command-menu/CommandMenu";
 import { SidebarToggleIcon } from "@/components/app/icons";
 import { useResizableSidebar } from "@/hooks/useResizableSidebar";
+import { ToastProvider } from "@/contexts/ToastProvider";
+import { TasksProvider } from "@/contexts/TasksProvider";
+import { QuickAddProvider } from "@/contexts/QuickAddProvider";
 
-export default function AppLayout() {
+function AppShell() {
   const sidebar = useResizableSidebar();
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -47,5 +50,17 @@ export default function AppLayout() {
         toggleSidebar={sidebar.toggle}
       />
     </div>
+  );
+}
+
+export default function AppLayout() {
+  return (
+    <ToastProvider>
+      <TasksProvider>
+        <QuickAddProvider>
+          <AppShell />
+        </QuickAddProvider>
+      </TasksProvider>
+    </ToastProvider>
   );
 }

@@ -17,10 +17,12 @@ export function SidebarLink({
   to,
   icon,
   label,
+  count,
 }: {
   to: string;
   icon: ReactNode;
   label: string;
+  count?: number;
 }) {
   return (
     <NavLink
@@ -31,6 +33,9 @@ export function SidebarLink({
     >
       <IconSlot>{icon}</IconSlot>
       <span className="truncate">{label}</span>
+      {count ? (
+        <span className="ml-auto text-xs text-[#202020]/50">{count}</span>
+      ) : null}
     </NavLink>
   );
 }

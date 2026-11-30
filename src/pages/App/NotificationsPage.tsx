@@ -18,7 +18,7 @@ export default function NotificationsPage() {
         <MarkAllReadButton disabled={unreadCount === 0} />
       </PageTopBar>
 
-      <div className="mx-auto w-full max-w-[800px] flex-1 px-6 pb-16">
+      <div className="mx-auto w-full max-w-200 flex-1 px-6 pb-16">
         <h1 className="mt-2 text-[26px] font-bold leading-none">
           Notifications
         </h1>

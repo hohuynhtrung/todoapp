@@ -16,6 +16,9 @@ import {
 import { SidebarButton, SidebarLink } from "./SidebarNavItem";
 import UserMenu from "./UserMenu";
 import type { useResizableSidebar } from "@/hooks/useResizableSidebar";
+import { useQuickAdd } from "@/contexts/quick-add-context";
+import { useTasks } from "@/contexts/tasks-context";
+import { todayISO } from "@/utils/date";
 
 type Props = {
   sidebar: ReturnType<typeof useResizableSidebar>;
@@ -27,7 +30,13 @@ const sectionTitle =
 
 export default function Sidebar({ sidebar, onOpenSearch }: Props) {
   const { width, collapsed, isDragging, toggle, resizeHandleProps } = sidebar;
-  const today = new Date().getDate();
+  const dayOfMonth = new Date().getDate();
+  const { open: openQuickAdd } = useQuickAdd();
+  const { tasks } = useTasks();
+  const todayStr = todayISO();
+  const todayCount = tasks.filter(
+    (t) => t.dueDate !== null && t.dueDate <= todayStr,
+  ).length;
 
   return (
     <aside
@@ -71,6 +80,7 @@ export default function Sidebar({ sidebar, onOpenSearch }: Props) {
             <button
               type="button"
               className="group flex h-8.5 flex-1 items-center gap-2.5 rounded-lg px-2 text-[14px] font-semibold text-[#c4302b] hover:bg-[#202020]/6"
+              onClick={() => openQuickAdd()}
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#dc4c3e] text-white">
                 <PlusIcon width={16} height={16} />
@@ -95,13 +105,19 @@ export default function Sidebar({ sidebar, onOpenSearch }: Props) {
               />
             </li>
             <li>
-              <SidebarLink to="/app/inbox" icon={<InboxIcon />} label="Inbox" />
+              <SidebarLink
+                to="/app/inbox"
+                icon={<InboxIcon />}
+                label="Inbox"
+                count={tasks.length}
+              />
             </li>
             <li>
               <SidebarLink
                 to="/app/today"
-                icon={<TodayIcon day={today} />}
+                icon={<TodayIcon day={dayOfMonth} />}
                 label="Today"
+                count={todayCount}
               />
             </li>
             <li>

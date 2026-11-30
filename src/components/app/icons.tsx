@@ -128,3 +128,48 @@ export const MarkReadIcon = (p: IconProps) => (
     <path d="M14 8h6.500M12.500 13h8M8 18h12.500" />
   </svg>
 );
+
+export const CalendarIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <rect x="4.5" y="5.5" width="15" height="14" rx="2.5" />
+    <path d="M4.5 9.5h15M8.5 3.5v3M15.5 3.5v3" />
+  </svg>
+);
+
+export const FlagIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M6 20.5V4.5M6 5.5h11l-2.5 3.5 2.5 3.5H6" />
+  </svg>
+);
+
+export const EditIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M14.5 5.5l4 4M5 19l1-4.2L16.3 4.5a1.4 1.4 0 0 1 2 0l1.2 1.2a1.4 1.4 0 0 1 0 2L9.2 18z" />
+  </svg>
+);
+
+export const TrashIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M5 7.5h14M10 4.5h4M7 7.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4l.8-11M10.5 11v5M13.5 11v5" />
+  </svg>
+);
+
+export const CheckIcon = (p: IconProps) => (
+  <svg {...base} strokeWidth={2} {...p}>
+    <path d="M5.5 12.5l4.2 4.2L18.5 8" />
+  </svg>
+);
+
+export const BanIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="8" />
+    <path d="M6.5 17.5l11-11" />
+  </svg>
+);
+
+export const CheckCircleIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M8.2 12.2l2.6 2.6 5-5.2" />
+  </svg>
+);

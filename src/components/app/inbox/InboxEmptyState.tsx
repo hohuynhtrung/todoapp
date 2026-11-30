@@ -62,7 +62,11 @@ function Illustration() {
   );
 }
 
-export default function InboxEmptyState() {
+export default function InboxEmptyState({
+  onAddTask,
+}: {
+  onAddTask: () => void;
+}) {
   return (
     <div className="mt-24 flex flex-col items-center text-center">
       <Illustration />
@@ -73,6 +77,7 @@ export default function InboxEmptyState() {
       </p>
       <button
         type="button"
+        onClick={onAddTask}
         className="mt-4 flex h-9 items-center gap-2 rounded-md bg-[#d1372a] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[#b82e22]"
       >
         <PlusIcon width={18} height={18} />
