@@ -4,21 +4,22 @@ import {
   useState,
   type FormEvent,
   type KeyboardEvent,
-  type ReactNode,
 } from "react";
 import { getErrorMessage } from "@/api/errors";
+import { useProjects } from "@/contexts/projects-context";
 import { parseQuickAdd } from "@/utils/quick-add-parser";
 import { todayISO } from "@/utils/date";
 import DatePicker from "./DatePicker";
 import PriorityPicker from "./PriorityPicker";
+import ProjectPicker from "../projects/ProjectPicker";
 import type { Priority, TaskFormValues } from "@/types/task";
 
 type Props = {
   initial?: TaskFormValues; // có thì là chế độ sửa
   defaultDueDate?: string | null;
+  defaultProjectId?: string | null;
   submitLabel: string;
   variant?: "inline" | "modal";
-  footerLeft?: ReactNode;
   onSubmit: (values: TaskFormValues) => Promise<void>;
   onCancel: () => void;
 };
@@ -26,23 +27,26 @@ type Props = {
 export default function TaskForm({
   initial,
   defaultDueDate,
+  defaultProjectId,
   submitLabel,
   variant = "inline",
-  footerLeft,
   onSubmit,
   onCancel,
 }: Props) {
   const today = todayISO();
+  const { projects } = useProjects();
   const titleRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
-  // undefined = chưa chọn tay (cho phép nhận diện từ chữ), null = "No date"
   const [manualDue, setManualDue] = useState<string | null | undefined>(
     initial ? initial.dueDate : (defaultDueDate ?? undefined),
   );
   const [manualPriority, setManualPriority] = useState<Priority | undefined>(
     initial?.priority,
+  );
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    initial ? initial.projectId : (defaultProjectId ?? null),
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -54,6 +58,12 @@ export default function TaskForm({
       el.setSelectionRange(el.value.length, el.value.length);
     }
   }, []);
+
+  // Project đã bị xóa hoặc không tồn tại thì quay về Inbox
+  const projectId =
+    selectedProjectId && projects.some((p) => p.id === selectedProjectId)
+      ? selectedProjectId
+      : null;
 
   const parsed = parseQuickAdd(title, today, {
     date: manualDue === undefined,
@@ -75,6 +85,7 @@ export default function TaskForm({
         description: description.trim(),
         dueDate,
         priority,
+        projectId,
       });
     } catch (err) {
       setError(getErrorMessage(err));
@@ -127,14 +138,12 @@ export default function TaskForm({
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-[#202020]/10 px-3 py-2.5">
-        <div className="min-w-0 text-[13px] text-[#202020]/60">
-          {footerLeft}
-        </div>
+        <ProjectPicker value={projectId} onChange={setSelectedProjectId} />
         <div className="flex shrink-0 gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-md bg-[#202020]/6 px-3 py-1.5 text-[14px] font-medium hover:bg-[#202020]/10"
+            className="rounded-md bg-[#202020]/[0.06] px-3 py-1.5 text-[14px] font-medium hover:bg-[#202020]/10"
           >
             Cancel
           </button>

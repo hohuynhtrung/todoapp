@@ -5,10 +5,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { matchPath, useLocation } from "react-router-dom";
 import QuickAddModal from "@/components/app/tasks/QuickAddModal";
 import { QuickAddContext, type QuickAddDefaults } from "./quick-add-context";
 
 export function QuickAddProvider({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
   const [state, setState] = useState<{
     open: boolean;
     defaults: QuickAddDefaults;
@@ -18,8 +20,16 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
   });
 
   const open = useCallback(
-    (defaults: QuickAddDefaults = {}) => setState({ open: true, defaults }),
-    [],
+    (defaults: QuickAddDefaults = {}) => {
+      const routeProjectId =
+        matchPath("/app/project/:projectId", pathname)?.params.projectId ??
+        null;
+      setState({
+        open: true,
+        defaults: { projectId: routeProjectId, ...defaults },
+      });
+    },
+    [pathname],
   );
   const close = useCallback(() => setState((s) => ({ ...s, open: false })), []);
 

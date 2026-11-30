@@ -40,20 +40,20 @@ export default function UpcomingPage() {
                 </button>
               }
             >
-              <TaskList tasks={overdue} />
+              <TaskList tasks={overdue} showProject />
             </TaskSection>
           )}
 
           {nextDays.map((day) => (
             <TaskSection key={day} title={sectionTitle(day, today)}>
-              <TaskList tasks={tasksDueOn(tasks, day)} />
+              <TaskList tasks={tasksDueOn(tasks, day)} showProject />
               <AddTaskInline defaultDueDate={day} />
             </TaskSection>
           ))}
 
           {later.map(([day, list]) => (
             <TaskSection key={day} title={sectionTitle(day, today)}>
-              <TaskList tasks={list} />
+              <TaskList tasks={list} showProject />
               <AddTaskInline defaultDueDate={day} />
             </TaskSection>
           ))}

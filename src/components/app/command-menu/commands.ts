@@ -2,6 +2,7 @@ import type { NavigateFunction } from "react-router-dom";
 import type { IconName } from "./CommandIcon";
 import type { ShortcutKeys } from "./Shortcut";
 import type { RecentId } from "./useRecentViews";
+import type { Project } from "@/types/project";
 
 export type Command = {
   id: string;
@@ -17,6 +18,8 @@ type Context = {
   navigate: NavigateFunction;
   toggleSidebar: () => void;
   openQuickAdd: () => void;
+  openAddProject: () => void;
+  projects: Project[];
   recent: RecentId[];
 };
 
@@ -36,6 +39,8 @@ export function buildCommandGroups({
   navigate,
   toggleSidebar,
   openQuickAdd,
+  openAddProject,
+  projects,
   recent,
 }: Context): CommandGroup[] {
   const go = (path: string) => () => navigate(path);
@@ -122,6 +127,16 @@ export function buildCommandGroups({
       ],
     },
     {
+      id: "projects",
+      label: "Projects",
+      commands: projects.map((p) => ({
+        id: `project-${p.id}`,
+        label: p.name,
+        icon: "projects" as const,
+        run: go(`/app/project/${p.id}`),
+      })),
+    },
+    {
       id: "add",
       label: "Add",
       commands: [
@@ -137,6 +152,7 @@ export function buildCommandGroups({
           label: "Add project",
           icon: "addProject",
           shortcut: combo("Alt", "P"),
+          run: () => openAddProject(),
         },
       ],
     },

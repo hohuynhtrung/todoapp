@@ -173,3 +173,9 @@ export const CheckCircleIcon = (p: IconProps) => (
     <path d="M8.2 12.2l2.6 2.6 5-5.2" />
   </svg>
 );
+
+export const HashIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M9.500 5L8 19M16 5l-1.500 14M5.500 9.500h14M4.500 14.500h14" />
+  </svg>
+);

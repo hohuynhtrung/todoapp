@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "@/components/auth/AuthLayout";
 import FormField from "@/components/auth/FormField";
 import FormAlert from "@/components/auth/FormAlert";
@@ -11,6 +11,8 @@ import { ApiError, getErrorMessage, getFieldErrors } from "@/api/errors";
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const notice = (location.state as { notice?: string } | null)?.notice;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -57,6 +59,7 @@ export default function LoginPage() {
       <h1 className="text-3xl font-bold text-[#202020]">Welcome back!</h1>
 
       <form onSubmit={handleSubmit} className="mt-10 space-y-3.5">
+        {notice && <FormAlert variant="success">{notice}</FormAlert>}
         <FormField
           label="Email"
           type="email"
@@ -82,7 +85,7 @@ export default function LoginPage() {
 
         {needsVerify && (
           <div className="text-sm text-[#202020]/70">
-            Didn’t get the email?{" "}
+            Didn't get the email?{" "}
             <button
               type="button"
               onClick={handleResend}
@@ -105,6 +108,7 @@ export default function LoginPage() {
 
       <Link
         to="/auth/forgot-password"
+        state={{ email }}
         className="mt-5 inline-block text-xs text-[#d1372a] underline"
       >
         Forgot your password?

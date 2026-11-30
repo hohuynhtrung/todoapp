@@ -143,6 +143,10 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     [updateTask, show],
   );
 
+  const removeLocalByProject = useCallback((projectId: string) => {
+    setItems((prev) => prev.filter((t) => t.projectId !== projectId));
+  }, []);
+
   const value = useMemo<TasksContextValue>(
     () => ({
       tasks,
@@ -153,6 +157,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       completeTask,
       deleteTask,
       rescheduleTasks,
+      removeLocalByProject,
     }),
     [
       tasks,
@@ -163,6 +168,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       completeTask,
       deleteTask,
       rescheduleTasks,
+      removeLocalByProject,
     ],
   );
 

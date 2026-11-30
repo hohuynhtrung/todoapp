@@ -8,8 +8,9 @@ import { useQuickAdd } from "@/contexts/quick-add-context";
 import { useTasks } from "@/contexts/tasks-context";
 
 export default function InboxPage() {
-  const { tasks, status, reload } = useTasks();
+  const { tasks: allTasks, status, reload } = useTasks();
   const { open: openQuickAdd } = useQuickAdd();
+  const tasks = allTasks.filter((t) => !t.projectId);
 
   return (
     <div className="flex min-h-full flex-col">

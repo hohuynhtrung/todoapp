@@ -1,29 +1,45 @@
 import { useState } from "react";
+import { useProjects } from "@/contexts/projects-context";
 import { useTasks } from "@/contexts/tasks-context";
 import { DUE_TONE_CLASS, describeDue, todayISO } from "@/utils/date";
+import { projectColorHex } from "@/utils/project-colors";
 import IconButton from "../IconButton";
-import { CalendarIcon, CheckIcon, EditIcon, TrashIcon } from "../icons";
+import {
+  CalendarIcon,
+  CheckIcon,
+  EditIcon,
+  HashIcon,
+  InboxIcon,
+  TrashIcon,
+} from "../icons";
 import TaskForm from "./TaskForm";
 import { priorityColor } from "./priority";
 import type { Task } from "@/types/task";
 
-export default function TaskItem({ task }: { task: Task }) {
+type Props = { task: Task; showProject?: boolean };
+
+export default function TaskItem({ task, showProject = false }: Props) {
   const { updateTask, completeTask, deleteTask } = useTasks();
+  const { projects } = useProjects();
   const [editing, setEditing] = useState(false);
   const [checked, setChecked] = useState(false);
 
   const due = task.dueDate ? describeDue(task.dueDate, todayISO()) : null;
   const color = priorityColor(task.priority);
+  const project = task.projectId
+    ? projects.find((p) => p.id === task.projectId)
+    : undefined;
 
   if (editing) {
     return (
-      <li className="border-b border-[#202020]/8 py-2">
+      <li className="border-b border-[#202020]/[0.08] py-2">
         <TaskForm
           initial={{
             title: task.title,
             description: task.description,
             dueDate: task.dueDate,
             priority: task.priority,
+            projectId: task.projectId,
           }}
           submitLabel="Save"
           onCancel={() => setEditing(false)}
@@ -36,19 +52,18 @@ export default function TaskItem({ task }: { task: Task }) {
     );
   }
 
-  // Tô ô tròn và gạch tên task trong 250ms rồi mới hoàn thành (giống Todoist)
   const handleComplete = () => {
     setChecked(true);
     window.setTimeout(() => void completeTask(task.id), 250);
   };
 
   return (
-    <li className="group flex items-start gap-2.5 border-b border-[#202020]/8 py-2">
+    <li className="group flex items-start gap-2.5 border-b border-[#202020]/[0.08] py-2">
       <button
         type="button"
         onClick={handleComplete}
         aria-label={`Complete task: ${task.title}`}
-        className="group/check mt-0.75 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors"
+        className="group/check mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors"
         style={{
           borderColor: color,
           background: checked ? color : `${color}1f`,
@@ -74,7 +89,7 @@ export default function TaskItem({ task }: { task: Task }) {
         className="min-w-0 flex-1 cursor-pointer"
       >
         <p
-          className={`wrap-break-word text-[14px] leading-5.5 ${
+          className={`break-words text-[14px] leading-[22px] ${
             checked ? "text-[#202020]/40 line-through" : ""
           }`}
         >
@@ -106,6 +121,21 @@ export default function TaskItem({ task }: { task: Task }) {
           <TrashIcon width={18} height={18} />
         </IconButton>
       </div>
+
+      {showProject && (
+        <span className="hidden max-w-[150px] shrink-0 items-center gap-1 self-end pb-0.5 text-[12px] text-[#202020]/55 sm:flex">
+          <span className="truncate">{project ? project.name : "Inbox"}</span>
+          {project ? (
+            <HashIcon
+              width={14}
+              height={14}
+              style={{ color: projectColorHex(project.color) }}
+            />
+          ) : (
+            <InboxIcon width={14} height={14} />
+          )}
+        </span>
+      )}
     </li>
   );
 }

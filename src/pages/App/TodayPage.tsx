@@ -60,7 +60,7 @@ export default function TodayPage() {
                     </button>
                   }
                 >
-                  <TaskList tasks={overdue} />
+                  <TaskList tasks={overdue} showProject />
                 </TaskSection>
               )}
 
@@ -69,7 +69,7 @@ export default function TodayPage() {
                   overdue.length > 0 ? sectionTitle(today, today) : undefined
                 }
               >
-                <TaskList tasks={dueToday} />
+                <TaskList tasks={overdue} showProject />
                 <AddTaskInline defaultDueDate={today} />
               </TaskSection>
             </>

@@ -18,6 +18,7 @@ import {
 } from "./commands";
 import { useRecentViews, type RecentId } from "./useRecentViews";
 import { useQuickAdd } from "@/contexts/quick-add-context";
+import { useProjects } from "@/contexts/projects-context";
 
 type Props = { open: boolean; onClose: () => void; toggleSidebar: () => void };
 
@@ -62,10 +63,19 @@ function CommandDialog({ recent, onClose, toggleSidebar }: DialogProps) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(-1);
   const { open: openQuickAdd } = useQuickAdd();
+  const { projects, openAddProject } = useProjects();
 
   const groups = useMemo(
-    () => buildCommandGroups({ navigate, toggleSidebar, openQuickAdd, recent }),
-    [navigate, toggleSidebar, openQuickAdd, recent],
+    () =>
+      buildCommandGroups({
+        navigate,
+        toggleSidebar,
+        openQuickAdd,
+        openAddProject,
+        projects,
+        recent,
+      }),
+    [navigate, toggleSidebar, openQuickAdd, openAddProject, projects, recent],
   );
   const visibleGroups = useMemo(
     () => filterGroups(groups, query),

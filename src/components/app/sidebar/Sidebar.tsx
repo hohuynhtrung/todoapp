@@ -13,6 +13,7 @@ import {
   UpcomingIcon,
   WaveformIcon,
 } from "../icons";
+import MyProjects from "./MyProjects";
 import { SidebarButton, SidebarLink } from "./SidebarNavItem";
 import UserMenu from "./UserMenu";
 import type { useResizableSidebar } from "@/hooks/useResizableSidebar";
@@ -37,6 +38,7 @@ export default function Sidebar({ sidebar, onOpenSearch }: Props) {
   const todayCount = tasks.filter(
     (t) => t.dueDate !== null && t.dueDate <= todayStr,
   ).length;
+  const inboxCount = tasks.filter((t) => !t.projectId).length;
 
   return (
     <aside
@@ -109,7 +111,7 @@ export default function Sidebar({ sidebar, onOpenSearch }: Props) {
                 to="/app/inbox"
                 icon={<InboxIcon />}
                 label="Inbox"
-                count={tasks.length}
+                count={inboxCount}
               />
             </li>
             <li>
@@ -132,7 +134,7 @@ export default function Sidebar({ sidebar, onOpenSearch }: Props) {
             </li>
           </ul>
 
-          <h2 className={sectionTitle}>My Projects</h2>
+          <MyProjects />
 
           <h2 className={sectionTitle}>Apps</h2>
           <ul className="space-y-0.5">

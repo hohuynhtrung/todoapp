@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 
-const itemClass =
+export const itemClass =
   "flex h-[34px] w-full items-center gap-2.5 rounded-lg px-2 text-left text-[14px] transition-colors";
-const idleClass = "text-[#202020] hover:bg-[#202020]/[0.06]";
-const activeClass = "bg-[#ffefe5] text-[#c4302b]";
+export const idleClass = "text-[#202020] hover:bg-[#202020]/[0.06]";
+export const activeClass = "bg-[#ffefe5] text-[#c4302b]";
 
 const IconSlot = ({ children }: { children: ReactNode }) => (
   <span className="flex h-6 w-6 shrink-0 items-center justify-center">

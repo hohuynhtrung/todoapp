@@ -4,15 +4,18 @@ import GuestRoute from "@/routes/GuestRoute";
 import ProtectedRoute from "@/routes/ProtectedRoute";
 import LandingLayout from "@/layouts/LandingLayout";
 import LandingPage from "@/pages/Landing/LandingPage";
-import LoginPage from "@/pages/Auth/Login/LoginPage";
-import SignUpPage from "@/pages/Auth/Signup/SignUpPage";
-import CheckEmailPage from "@/pages/Auth/CheckEmail/CheckEmailPage";
-import VerifyEmailPage from "@/pages/Auth/VerifyEmail/VerifyEmailPage";
+import LoginPage from "@/pages/Auth/LoginPage";
+import SignUpPage from "@/pages/Auth/SignUpPage";
+import CheckEmailPage from "@/pages/Auth/CheckEmailPage";
+import VerifyEmailPage from "@/pages/Auth/VerifyEmailPage";
 import AppLayout from "@/layouts/AppLayout";
 import InboxPage from "@/pages/App/InboxPage";
 import TodayPage from "@/pages/App/TodayPage";
 import NotificationsPage from "@/pages/App/NotificationsPage";
 import UpcomingPage from "@/pages/App/UpcomingPage";
+import ForgotPasswordPage from "@/pages/Auth/ForgotPasswordPage";
+import ResetPasswordPage from "@/pages/Auth/ResetPasswordPage";
+import ProjectPage from "@/pages/App/ProjectPage";
 
 function App() {
   return (
@@ -29,6 +32,14 @@ function App() {
 
             <Route path="/auth/check-email" element={<CheckEmailPage />} />
             <Route path="/auth/verify-email" element={<VerifyEmailPage />} />
+            <Route
+              path="/auth/forgot-password"
+              element={<ForgotPasswordPage />}
+            />
+            <Route
+              path="/auth/reset-password"
+              element={<ResetPasswordPage />}
+            />
           </Route>
 
           {/* Chưa đăng nhập thì về /auth/login */}
@@ -39,6 +50,7 @@ function App() {
               <Route path="today" element={<TodayPage />} />
               <Route path="upcoming" element={<UpcomingPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
+              <Route path="project/:projectId" element={<ProjectPage />} />
               <Route path="*" element={<Navigate to="/app/inbox" replace />} />
             </Route>
           </Route>

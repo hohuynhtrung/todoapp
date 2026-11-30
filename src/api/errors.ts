@@ -33,7 +33,11 @@ export function getErrorMessage(
   err: unknown,
   fallback = "Something went wrong. Please try again.",
 ) {
-  if (err instanceof ApiError) return MESSAGES[err.code] ?? err.message;
+  if (err instanceof ApiError) {
+    if (err.status === 429)
+      return "Too many attempts. Please try again in a few minutes.";
+    return MESSAGES[err.code] ?? err.message;
+  }
   return fallback;
 }
 

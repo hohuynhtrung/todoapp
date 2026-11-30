@@ -3,12 +3,18 @@ import { useTasks } from "@/contexts/tasks-context";
 import { PlusIcon } from "../icons";
 import TaskForm from "./TaskForm";
 
-type Props = { defaultDueDate?: string | null };
+type Props = {
+  defaultDueDate?: string | null;
+  defaultProjectId?: string | null;
+};
 
-export default function AddTaskInline({ defaultDueDate }: Props) {
+export default function AddTaskInline({
+  defaultDueDate,
+  defaultProjectId,
+}: Props) {
   const { addTask } = useTasks();
   const [open, setOpen] = useState(false);
-  const [formKey, setFormKey] = useState(0); // đổi key để xóa trắng form sau khi thêm
+  const [formKey, setFormKey] = useState(0);
 
   if (!open) {
     return (
@@ -28,11 +34,12 @@ export default function AddTaskInline({ defaultDueDate }: Props) {
       <TaskForm
         key={formKey}
         defaultDueDate={defaultDueDate}
+        defaultProjectId={defaultProjectId}
         submitLabel="Add task"
         onCancel={() => setOpen(false)}
         onSubmit={async (values) => {
           await addTask(values);
-          setFormKey((k) => k + 1); // giữ form mở để thêm task tiếp theo
+          setFormKey((k) => k + 1);
         }}
       />
     </div>

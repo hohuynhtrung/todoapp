@@ -29,4 +29,13 @@ export const authApi = {
     request<null>("/auth/logout", { method: "POST", skipRefresh: true }),
 
   me: () => request<{ user: User }>("/auth/me"),
+
+  forgotPassword: (email: string) =>
+    request<null>("/auth/forgot-password", { method: "POST", body: { email } }),
+
+  resetPassword: (token: string, password: string) =>
+    request<null>("/auth/reset-password", {
+      method: "POST",
+      body: { token, password },
+    }),
 };

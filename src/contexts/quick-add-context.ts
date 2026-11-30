@@ -1,6 +1,9 @@
 import { createContext, useContext } from "react";
 
-export type QuickAddDefaults = { dueDate?: string | null };
+export type QuickAddDefaults = {
+  dueDate?: string | null;
+  projectId?: string | null;
+};
 
 export type QuickAddContextValue = {
   open: (defaults?: QuickAddDefaults) => void;

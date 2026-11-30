@@ -6,6 +6,7 @@ export type Task = {
   description: string;
   priority: Priority;
   dueDate: string | null; // "YYYY-MM-DD"
+  projectId: string | null;
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -16,14 +17,15 @@ export type TaskInput = {
   description?: string;
   priority?: Priority;
   dueDate?: string | null;
+  projectId?: string | null;
 };
 
 export type TaskPatch = Partial<TaskInput> & { completed?: boolean };
 
-// Giá trị mà form thêm/sửa task trả về
 export type TaskFormValues = {
   title: string;
   description: string;
   priority: Priority;
   dueDate: string | null;
+  projectId: string | null;
 };
