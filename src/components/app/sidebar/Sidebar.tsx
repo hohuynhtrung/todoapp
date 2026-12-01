@@ -5,7 +5,6 @@ import {
   ExternalLinkIcon,
   HelpIcon,
   InboxIcon,
-  MoreIcon,
   PlusIcon,
   SearchIcon,
   SidebarToggleIcon,
@@ -20,6 +19,7 @@ import type { useResizableSidebar } from "@/hooks/useResizableSidebar";
 import { useQuickAdd } from "@/contexts/quick-add-context";
 import { useTasks } from "@/contexts/tasks-context";
 import { todayISO } from "@/utils/date";
+import MoreMenu from "@/components/app/sidebar/MoreMenu";
 
 type Props = {
   sidebar: ReturnType<typeof useResizableSidebar>;
@@ -130,7 +130,7 @@ export default function Sidebar({ sidebar, onOpenSearch }: Props) {
               />
             </li>
             <li>
-              <SidebarButton icon={<MoreIcon />} label="More" />
+              <MoreMenu />
             </li>
           </ul>
 

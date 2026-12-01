@@ -93,6 +93,26 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     [show],
   );
 
+  const reopenTask = useCallback(
+    async (task: Task) => {
+      try {
+        const { task: restored } = await tasksApi.update(task.id, {
+          completed: false,
+        });
+        setItems((prev) =>
+          prev.some((t) => t.id === restored.id) ? prev : [...prev, restored],
+        );
+        return true;
+      } catch {
+        show("Couldn’t mark the task as incomplete. Please try again.", {
+          tone: "error",
+        });
+        return false;
+      }
+    },
+    [show],
+  );
+
   const completeTask = useCallback(
     async (id: string) => {
       const task = items.find((t) => t.id === id);
@@ -109,10 +129,10 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       }
       show("1 task completed", {
         actionLabel: "Undo",
-        onAction: () => void restoreTask(task),
+        onAction: () => void reopenTask(task),
       });
     },
-    [items, show, restoreTask],
+    [items, show, reopenTask],
   );
 
   const deleteTask = useCallback(
@@ -158,6 +178,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       deleteTask,
       rescheduleTasks,
       removeLocalByProject,
+      reopenTask,
     }),
     [
       tasks,

@@ -16,6 +16,8 @@ import UpcomingPage from "@/pages/App/UpcomingPage";
 import ForgotPasswordPage from "@/pages/Auth/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/Auth/ResetPasswordPage";
 import ProjectPage from "@/pages/App/ProjectPage";
+import CompletedPage from "@/pages/App/CompletedPage";
+import ComingSoonPage from "@/pages/App/ComingSoonPage";
 
 function App() {
   return (
@@ -51,6 +53,11 @@ function App() {
               <Route path="upcoming" element={<UpcomingPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="project/:projectId" element={<ProjectPage />} />
+              <Route path="completed" element={<CompletedPage />} />
+              <Route
+                path="filters-labels"
+                element={<ComingSoonPage title="Filters & Labels" />}
+              />
               <Route path="*" element={<Navigate to="/app/inbox" replace />} />
             </Route>
           </Route>

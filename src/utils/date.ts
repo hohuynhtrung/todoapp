@@ -84,6 +84,55 @@ export function sectionTitle(iso: string, today: string) {
   const parts = [formatMonthDay(iso)];
   if (diff === 0) parts.push("Today");
   else if (diff === 1) parts.push("Tomorrow");
+  else if (diff === -1) parts.push("Yesterday");
   parts.push(formatWeekday(iso));
   return parts.join(" · ");
+}
+
+export const formatTime = (isoDateTime: string) =>
+  new Date(isoDateTime).toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+export const formatDayMonth = (iso: string) =>
+  parseISODate(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+  });
+
+// Tiêu đề nhóm: "30 Nov · Yesterday · Monday"
+export function activityDayTitle(iso: string, today: string) {
+  const diff = diffDays(iso, today);
+  const parts = [formatDayMonth(iso)];
+  if (diff === 0) parts.push("Today");
+  else if (diff === -1) parts.push("Yesterday");
+  parts.push(formatWeekday(iso));
+  return parts.join(" · ");
+}
+
+// Trong 24 giờ gần nhất: "22 hours ago"; cũ hơn: "27 Nov 2026 09:30"
+export function formatActivityTime(iso: string, now: number) {
+  const date = new Date(iso);
+  const diffMs = now - date.getTime();
+  const minutes = Math.floor(diffMs / 60_000);
+
+  if (diffMs >= 0 && minutes < 24 * 60) {
+    if (minutes < 1) return "just now";
+    if (minutes < 60)
+      return `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
+    const hours = Math.floor(minutes / 60);
+    return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  }
+  const day = date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const time = date.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  return `${day} ${time}`;
 }

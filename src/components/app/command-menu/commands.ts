@@ -93,18 +93,21 @@ export function buildCommandGroups({
           label: "Go to Filters & Labels",
           icon: "filters",
           shortcut: seq("G", "V"),
+          run: go("/app/filters-labels"),
         },
         {
           id: "go-completed",
           label: "Go to Completed",
           icon: "completed",
           shortcut: seq("G", "C"),
+          run: go("/app/completed"),
         },
         {
           id: "go-reporting",
           label: "Go to reporting",
           icon: "reporting",
           shortcut: seq("G", "A"),
+          run: go("/app/completed"),
         },
         {
           id: "open-project",

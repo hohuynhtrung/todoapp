@@ -179,3 +179,9 @@ export const HashIcon = (p: IconProps) => (
     <path d="M9.500 5L8 19M16 5l-1.500 14M5.500 9.500h14M4.500 14.500h14" />
   </svg>
 );
+
+export const DownloadIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M12 4.5v10M8.500 11l3.500 3.500 3.500-3.500M5 19h14" />
+  </svg>
+);

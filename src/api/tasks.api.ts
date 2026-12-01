@@ -11,4 +11,22 @@ export const tasksApi = {
     request<{ task: Task }>(`/tasks/${id}`, { method: "PATCH", body: patch }),
 
   remove: (id: string) => request<null>(`/tasks/${id}`, { method: "DELETE" }),
+
+  listCompleted: (params: {
+    limit?: number;
+    cursor?: string | null;
+    projectId?: string | null;
+    from?: string;
+    to?: string;
+  }) => {
+    const qs = new URLSearchParams({ completed: "true" });
+    if (params.limit) qs.set("limit", String(params.limit));
+    if (params.cursor) qs.set("cursor", params.cursor);
+    if (params.projectId) qs.set("projectId", params.projectId);
+    if (params.from) qs.set("from", params.from);
+    if (params.to) qs.set("to", params.to);
+    return request<{ tasks: Task[]; nextCursor: string | null }>(
+      `/tasks?${qs.toString()}`,
+    );
+  },
 };
