@@ -41,9 +41,11 @@ type Props = { event: ActivityEvent; initial: string; now: number };
 
 export default function ActivityRow({ event, initial, now }: Props) {
   const { projects } = useProjects();
-  const project = event.projectId
+  const liveProject = event.projectId
     ? projects.find((p) => p.id === event.projectId)
     : undefined;
+  const projectName =
+    liveProject?.name ?? event.projectName ?? "Deleted project";
   const badge = BADGES[event.action];
 
   const isCompleted = event.action === "completed";
@@ -98,13 +100,17 @@ export default function ActivityRow({ event, initial, now }: Props) {
       <div className="hidden shrink-0 items-center gap-3 text-[13px] sm:flex">
         <span className="flex items-center gap-1.5 text-[#202020]/65">
           <span className="max-w-35 truncate">
-            {project ? project.name : "Inbox"}
+            {event.projectId ? projectName : "Inbox"}
           </span>
-          {project ? (
+          {event.projectId ? (
             <HashIcon
               width={14}
               height={14}
-              style={{ color: projectColorHex(project.color) }}
+              style={{
+                color: liveProject
+                  ? projectColorHex(liveProject.color)
+                  : "#808080",
+              }}
             />
           ) : (
             <InboxIcon width={14} height={14} />

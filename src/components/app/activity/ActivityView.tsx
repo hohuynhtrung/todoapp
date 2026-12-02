@@ -3,74 +3,72 @@ import PageTopBar from "@/components/app/PageTopBar";
 import CommandIcon from "@/components/app/command-menu/CommandIcon";
 import { ChevronDownIcon, DownloadIcon } from "@/components/app/icons";
 import TasksGate from "@/components/app/tasks/TasksGate";
+import { activityApi } from "@/api/activity.api";
+import { getErrorMessage } from "@/api/errors";
 import { useProjects } from "@/contexts/projects-context";
+import { useToast } from "@/contexts/toast-context";
+import { useActivityFeed } from "@/hooks/useActivityFeed";
 import { useAuth } from "@/hooks/useAuth";
-import { useCompletedActivity } from "@/hooks/useCompletedActivity";
-import {
-  ACTION_LABELS,
-  byNewest,
-  dateRange,
-  groupByDay,
-  matchesFilters,
-} from "@/utils/activity";
+import { ACTION_LABELS, dateRange, groupByDay } from "@/utils/activity";
 import { activityDayTitle, todayISO } from "@/utils/date";
 import { exportActivityCsv } from "@/utils/export-activity";
 import ActivityFiltersBar from "./ActivityFiltersBar";
 import ActivityRow from "./ActivityRow";
 import OptionMenu from "./OptionMenu";
-import { buildActionOptions, labelOf } from "./options";
-import { SAMPLE_EVENTS } from "./sample-events";
+import { ACTION_OPTIONS, labelOf } from "./options";
 import type { ActivityFilters } from "@/types/activity";
 
 type Props = {
-  demo: boolean;
   filters: ActivityFilters;
   onChange: (patch: Partial<ActivityFilters>) => void;
 };
 
-export default function ActivityView({ demo, filters, onChange }: Props) {
+const TITLE_OPTIONS = ACTION_OPTIONS.map((o) =>
+  o.value === "all" ? { ...o, label: "All" } : o,
+);
+
+export default function ActivityView({ filters, onChange }: Props) {
   const { user } = useAuth();
   const { projects } = useProjects();
+  const { show } = useToast();
   const [now] = useState(() => Date.now()); // mốc thời gian để tính "x hours ago"
+  const [exporting, setExporting] = useState(false);
   const today = todayISO();
 
-  // Project và ngày: lọc ở server. Hành động: lọc tại máy
+  // Toàn bộ bộ lọc do server xử lý
   const range = dateRange(filters.date, today);
-  const feed = useCompletedActivity({
+  const query = {
     projectId: filters.project,
+    action: filters.action,
     from: range.from,
     to: range.to,
-    enabled: !demo,
-  });
+  };
+  const feed = useActivityFeed(query);
 
-  const visible = useMemo(() => {
-    const source = demo ? SAMPLE_EVENTS : feed.events;
-    return source
-      .filter((e) => matchesFilters(e, filters, dateRange(filters.date, today)))
-      .sort(byNewest);
-  }, [demo, feed.events, filters, today]);
-
-  const groups = useMemo(() => groupByDay(visible), [visible]);
-
-  // Tiêu đề "Reporting: All" dùng chung lựa chọn với bộ lọc hành động
-  const titleOptions = buildActionOptions(demo).map((o) =>
-    o.value === "all" ? { ...o, label: "All" } : o,
-  );
-  const titleLabel = labelOf(titleOptions, filters.action);
-
+  const groups = useMemo(() => groupByDay(feed.events), [feed.events]);
   const initial = user?.name.trim().charAt(0).toUpperCase() || "?";
 
-  const handleExport = () => {
-    exportActivityCsv(
-      visible.map((e) => ({
-        date: e.occurredAt,
-        action: ACTION_LABELS[e.action],
-        task: e.taskTitle,
-        project: e.projectId
-          ? (projects.find((p) => p.id === e.projectId)?.name ?? "")
-          : "Inbox",
-      })),
-    );
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const all = await activityApi.listAll(query);
+      exportActivityCsv(
+        all.map((e) => ({
+          date: e.occurredAt,
+          action: ACTION_LABELS[e.action],
+          task: e.taskTitle,
+          project: e.projectId
+            ? (projects.find((p) => p.id === e.projectId)?.name ??
+              e.projectName ??
+              "")
+            : "Inbox",
+        })),
+      );
+    } catch (err) {
+      show(getErrorMessage(err), { tone: "error" });
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
@@ -78,12 +76,12 @@ export default function ActivityView({ demo, filters, onChange }: Props) {
       <PageTopBar>
         <button
           type="button"
-          onClick={handleExport}
-          disabled={visible.length === 0}
+          onClick={() => void handleExport()}
+          disabled={exporting || feed.events.length === 0}
           className="flex h-8 items-center gap-2 rounded-md px-2 text-[14px] font-medium text-[#202020]/70 hover:bg-[#202020]/[0.07] hover:text-[#202020] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
         >
           <DownloadIcon />
-          Export
+          {exporting ? "Exporting..." : "Export"}
         </button>
       </PageTopBar>
 
@@ -98,14 +96,14 @@ export default function ActivityView({ demo, filters, onChange }: Props) {
           <OptionMenu
             label="Report type"
             value={filters.action}
-            options={titleOptions}
+            options={TITLE_OPTIONS}
             onChange={(action) => onChange({ action })}
             menuClassName="w-52"
             triggerClassName="-ml-1 flex items-center gap-2 rounded-md px-1 text-left hover:bg-[#202020]/[0.05]"
             trigger={
               <>
                 <span className="text-[26px] font-bold leading-tight">
-                  Reporting: {titleLabel}
+                  Reporting: {labelOf(TITLE_OPTIONS, filters.action)}
                 </span>
                 <ChevronDownIcon className="text-[#202020]/60" />
               </>
@@ -113,9 +111,9 @@ export default function ActivityView({ demo, filters, onChange }: Props) {
           />
         </header>
 
-        <ActivityFiltersBar demo={demo} filters={filters} onChange={onChange} />
+        <ActivityFiltersBar filters={filters} onChange={onChange} />
 
-        <TasksGate status={demo ? "ready" : feed.status} onRetry={feed.reload}>
+        <TasksGate status={feed.status} onRetry={feed.reload}>
           {groups.length === 0 ? (
             <div className="mt-24 flex flex-col items-center text-center">
               <CommandIcon
@@ -127,8 +125,8 @@ export default function ActivityView({ demo, filters, onChange }: Props) {
                 No activity found
               </h2>
               <p className="mt-2 max-w-xs text-[14px] leading-6 text-[#202020]/65">
-                Tasks you complete will show up here. Try changing the filters
-                if you expected more.
+                Your activity will show up here. Try changing the filters if you
+                expected more.
               </p>
             </div>
           ) : (
@@ -158,7 +156,7 @@ export default function ActivityView({ demo, filters, onChange }: Props) {
                 ))}
               </div>
 
-              {!demo && feed.nextCursor && (
+              {feed.nextCursor && (
                 <div className="mt-8 text-center">
                   <button
                     type="button"

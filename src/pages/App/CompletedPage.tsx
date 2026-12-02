@@ -1,12 +1,9 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import ActivityView from "@/components/app/activity/ActivityView";
 import { useProjects } from "@/contexts/projects-context";
 import type { ActivityFilters } from "@/types/activity";
 
 export default function CompletedPage() {
-  const [searchParams] = useSearchParams();
-  const demo = searchParams.get("demo") === "1"; // /app/completed?demo=1 để xem dữ liệu mẫu
   const { projects } = useProjects();
 
   const [filters, setFilters] = useState<ActivityFilters>({
@@ -25,10 +22,9 @@ export default function CompletedPage() {
       : "all";
 
   return (
-    // key: đổi project, ngày hoặc chế độ demo thì dựng lại và tải lại từ trang đầu
+    // key: đổi project, hành động hoặc ngày thì dựng lại và tải lại từ trang đầu
     <ActivityView
-      key={`${project}|${filters.date}|${demo}`}
-      demo={demo}
+      key={`${project}|${filters.action}|${filters.date}`}
       filters={{ ...filters, project }}
       onChange={(patch) => setFilters((f) => ({ ...f, ...patch }))}
     />

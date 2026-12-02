@@ -3,16 +3,10 @@ import { projectColorHex } from "@/utils/project-colors";
 import CommandIcon from "../command-menu/CommandIcon";
 import { ChevronDownIcon, HashIcon, InboxIcon } from "../icons";
 import OptionMenu from "./OptionMenu";
-import {
-  DATE_OPTIONS,
-  buildActionOptions,
-  labelOf,
-  type Option,
-} from "./options";
+import { ACTION_OPTIONS, DATE_OPTIONS, labelOf, type Option } from "./options";
 import type { ActivityFilters } from "@/types/activity";
 
 type Props = {
-  demo: boolean;
   filters: ActivityFilters;
   onChange: (patch: Partial<ActivityFilters>) => void;
 };
@@ -29,7 +23,7 @@ const PEOPLE_OPTIONS: Option<"everyone" | "me">[] = [
   { value: "me", label: "You" },
 ];
 
-export default function ActivityFiltersBar({ demo, filters, onChange }: Props) {
+export default function ActivityFiltersBar({ filters, onChange }: Props) {
   const { projects } = useProjects();
 
   const projectOptions: Option<string>[] = [
@@ -55,7 +49,7 @@ export default function ActivityFiltersBar({ demo, filters, onChange }: Props) {
       ),
     })),
   ];
-  const actionOptions = buildActionOptions(demo);
+  const actionOptions = ACTION_OPTIONS;
 
   return (
     <div className="mt-4 flex flex-wrap gap-3">

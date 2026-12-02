@@ -7,12 +7,13 @@ export type ActivityEvent = {
   id: string;
   action: ActivityAction;
   taskTitle: string;
-  projectId: string | null; // null = Inbox
-  occurredAt: string; // ISO
+  projectId: string | null;
+  projectName: string | null;
+  occurredAt: string;
 };
 
 export type ActivityFilters = {
-  project: string; // "all" | "inbox" | id project
+  project: string;
   action: ActionFilter;
   date: DateFilter;
   people: "everyone" | "me";

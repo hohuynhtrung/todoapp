@@ -1,5 +1,4 @@
 import type {
-  ActionFilter,
   ActivityAction,
   ActivityEvent,
   DateFilter,
@@ -34,22 +33,6 @@ export function dateRange(
   }
 }
 
-type Criteria = { project: string; action: ActionFilter };
-
-export function matchesFilters(
-  e: ActivityEvent,
-  { project, action }: Criteria,
-  range: { from?: string; to?: string },
-) {
-  if (action !== "all" && e.action !== action) return false;
-  if (project === "inbox" && e.projectId !== null) return false;
-  if (project !== "all" && project !== "inbox" && e.projectId !== project)
-    return false;
-  if (range.from && e.occurredAt < range.from) return false;
-  if (range.to && e.occurredAt >= range.to) return false;
-  return true;
-}
-
 // Gom theo ngày (giờ máy). Đầu vào đã sắp mới nhất trước nên thứ tự ngày cũng vậy
 export function groupByDay(
   events: ActivityEvent[],
@@ -63,6 +46,3 @@ export function groupByDay(
   }
   return [...map.entries()];
 }
-
-export const byNewest = (a: ActivityEvent, b: ActivityEvent) =>
-  b.occurredAt.localeCompare(a.occurredAt);
