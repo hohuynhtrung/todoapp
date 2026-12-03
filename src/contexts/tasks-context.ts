@@ -14,6 +14,7 @@ export type TasksContextValue = {
   rescheduleTasks: (tasks: Task[], dueDate: string) => Promise<void>;
   removeLocalByProject: (projectId: string) => void;
   reopenTask: (task: Task) => Promise<boolean>;
+  removeLocalLabel: (labelId: string) => void;
 };
 
 export const TasksContext = createContext<TasksContextValue | null>(null);

@@ -24,9 +24,15 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
       const routeProjectId =
         matchPath("/app/project/:projectId", pathname)?.params.projectId ??
         null;
+      const routeLabelId = matchPath("/app/label/:labelId", pathname)?.params
+        .labelId;
       setState({
         open: true,
-        defaults: { projectId: routeProjectId, ...defaults },
+        defaults: {
+          projectId: routeProjectId,
+          labelIds: routeLabelId ? [routeLabelId] : [],
+          ...defaults,
+        },
       });
     },
     [pathname],

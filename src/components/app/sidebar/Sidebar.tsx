@@ -20,6 +20,7 @@ import { useQuickAdd } from "@/contexts/quick-add-context";
 import { useTasks } from "@/contexts/tasks-context";
 import { todayISO } from "@/utils/date";
 import MoreMenu from "@/components/app/sidebar/MoreMenu";
+import Favorites from "./Favorites";
 
 type Props = {
   sidebar: ReturnType<typeof useResizableSidebar>;
@@ -134,6 +135,7 @@ export default function Sidebar({ sidebar, onOpenSearch }: Props) {
             </li>
           </ul>
 
+          <Favorites />
           <MyProjects />
 
           <h2 className={sectionTitle}>Apps</h2>

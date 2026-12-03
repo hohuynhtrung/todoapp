@@ -3,6 +3,8 @@ import type { IconName } from "./CommandIcon";
 import type { ShortcutKeys } from "./Shortcut";
 import type { RecentId } from "./useRecentViews";
 import type { Project } from "@/types/project";
+import type { Filter } from "@/types/filter";
+import type { Label } from "@/types/label";
 
 export type Command = {
   id: string;
@@ -21,6 +23,8 @@ type Context = {
   openAddProject: () => void;
   projects: Project[];
   recent: RecentId[];
+  labels: Label[];
+  filters: Filter[];
 };
 
 const seq = (...keys: string[]): ShortcutKeys => ({ keys, sequence: true });
@@ -41,6 +45,8 @@ export function buildCommandGroups({
   openQuickAdd,
   openAddProject,
   projects,
+  labels,
+  filters,
   recent,
 }: Context): CommandGroup[] {
   const go = (path: string) => () => navigate(path);
@@ -343,6 +349,26 @@ export function buildCommandGroups({
         { id: "int-integrations", label: "Integrations", icon: "integrations" },
         { id: "int-developer", label: "Developer", icon: "integrations" },
       ],
+    },
+    {
+      id: "labels",
+      label: "Labels",
+      commands: labels.map((l) => ({
+        id: `label-${l.id}`,
+        label: `@${l.name}`,
+        icon: "label" as const,
+        run: go(`/app/label/${l.id}`),
+      })),
+    },
+    {
+      id: "filters",
+      label: "Filters",
+      commands: filters.map((f) => ({
+        id: `filter-${f.id}`,
+        label: f.name,
+        icon: "filters" as const,
+        run: go(`/app/filter/${f.id}`),
+      })),
     },
   ];
 }

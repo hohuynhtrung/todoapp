@@ -6,11 +6,13 @@ import {
   type KeyboardEvent,
 } from "react";
 import { getErrorMessage } from "@/api/errors";
+import { useLabels } from "@/contexts/labels-context";
 import { useProjects } from "@/contexts/projects-context";
 import { parseQuickAdd } from "@/utils/quick-add-parser";
 import { todayISO } from "@/utils/date";
 import DatePicker from "./DatePicker";
 import PriorityPicker from "./PriorityPicker";
+import LabelPicker from "../labels/LabelPicker";
 import ProjectPicker from "../projects/ProjectPicker";
 import type { Priority, TaskFormValues } from "@/types/task";
 
@@ -18,6 +20,7 @@ type Props = {
   initial?: TaskFormValues; // có thì là chế độ sửa
   defaultDueDate?: string | null;
   defaultProjectId?: string | null;
+  defaultLabelIds?: string[];
   submitLabel: string;
   variant?: "inline" | "modal";
   onSubmit: (values: TaskFormValues) => Promise<void>;
@@ -28,6 +31,7 @@ export default function TaskForm({
   initial,
   defaultDueDate,
   defaultProjectId,
+  defaultLabelIds,
   submitLabel,
   variant = "inline",
   onSubmit,
@@ -35,6 +39,7 @@ export default function TaskForm({
 }: Props) {
   const today = todayISO();
   const { projects } = useProjects();
+  const { labels, createLabel } = useLabels();
   const titleRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -48,6 +53,9 @@ export default function TaskForm({
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     initial ? initial.projectId : (defaultProjectId ?? null),
   );
+  const [manualLabelIds, setManualLabelIds] = useState<string[]>(
+    initial?.labelIds ?? defaultLabelIds ?? [],
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -59,19 +67,32 @@ export default function TaskForm({
     }
   }, []);
 
-  // Project đã bị xóa hoặc không tồn tại thì quay về Inbox
   const projectId =
     selectedProjectId && projects.some((p) => p.id === selectedProjectId)
       ? selectedProjectId
       : null;
 
+  // Chỉ nhận diện @nhãn khi thêm mới (sửa task thì dùng nút Labels, tránh hiểu nhầm chữ "@abc" sẵn có)
   const parsed = parseQuickAdd(title, today, {
     date: manualDue === undefined,
     priority: manualPriority === undefined,
+    labels: !initial,
   });
   const dueDate =
     manualDue !== undefined ? manualDue : (parsed.dueDate ?? null);
   const priority: Priority = manualPriority ?? parsed.priority ?? 4;
+
+  // Nhãn gõ trong tên: có sẵn thì dùng, chưa có thì tạo khi lưu
+  const typed = parsed.labelNames.map((name) => ({
+    name,
+    label: labels.find((l) => l.name.toLowerCase() === name.toLowerCase()),
+  }));
+  const typedIds = typed.flatMap((t) => (t.label ? [t.label.id] : []));
+  const newNames = typed.filter((t) => !t.label).map((t) => t.name);
+  const labelIds = [...new Set([...manualLabelIds, ...typedIds])].filter((id) =>
+    labels.some((l) => l.id === id),
+  );
+
   const canSubmit = parsed.title.length > 0 && !saving;
 
   const handleSubmit = async (e: FormEvent) => {
@@ -80,12 +101,18 @@ export default function TaskForm({
     setSaving(true);
     setError("");
     try {
+      const createdIds: string[] = [];
+      for (const name of newNames) {
+        const created = await createLabel({ name });
+        createdIds.push(created.id);
+      }
       await onSubmit({
         title: parsed.title,
         description: description.trim(),
         dueDate,
         priority,
         projectId,
+        labelIds: [...labelIds, ...createdIds],
       });
     } catch (err) {
       setError(getErrorMessage(err));
@@ -133,6 +160,12 @@ export default function TaskForm({
         <div className="mt-1 flex flex-wrap items-center gap-2 pb-3">
           <DatePicker value={dueDate} onChange={setManualDue} today={today} />
           <PriorityPicker value={priority} onChange={setManualPriority} />
+          <LabelPicker
+            value={labelIds}
+            lockedIds={typedIds}
+            newNames={newNames}
+            onChange={setManualLabelIds}
+          />
         </div>
         {error && <p className="pb-2 text-xs text-[#d1453b]">{error}</p>}
       </div>

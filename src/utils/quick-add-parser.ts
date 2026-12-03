@@ -42,17 +42,29 @@ export type ParsedQuickAdd = {
   title: string;
   dueDate?: string;
   priority?: Priority;
+  labelNames: string[]; // tên nhãn gõ dạng @tên (không có dấu @)
 };
 
 // enabled: nhận diện trường nào (tắt khi người dùng đã tự chọn thủ công trường đó)
 export function parseQuickAdd(
   input: string,
   today: string,
-  enabled: { date: boolean; priority: boolean },
+  enabled: { date: boolean; priority: boolean; labels: boolean },
 ): ParsedQuickAdd {
   let text = input;
   let dueDate: string | undefined;
   let priority: Priority | undefined;
+  const labelNames: string[] = [];
+
+  // Nhãn đi trước để chữ như "@monday" không bị hiểu nhầm là ngày
+  if (enabled.labels) {
+    const re = /(?:^|\s)@([\p{L}\p{N}_-]+)(?=\s|$)/gu;
+    for (const m of text.matchAll(re)) {
+      if (!labelNames.some((n) => n.toLowerCase() === m[1].toLowerCase()))
+        labelNames.push(m[1]);
+    }
+    text = text.replace(re, " ");
+  }
 
   if (enabled.priority) {
     const m = text.match(/(?:^|\s)p([1-4])(?=\s|$)/i);
@@ -75,6 +87,6 @@ export function parseQuickAdd(
 
   const title = text.replace(/\s+/g, " ").trim();
   // Chỉ gõ mỗi từ khóa (ví dụ "tomorrow") thì coi đó là tên task
-  if (!title) return { title: input.trim() };
-  return { title, dueDate, priority };
+  if (!title) return { title: input.trim(), labelNames: [] };
+  return { title, dueDate, priority, labelNames };
 }

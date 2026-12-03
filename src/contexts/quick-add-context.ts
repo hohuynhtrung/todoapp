@@ -3,6 +3,7 @@ import { createContext, useContext } from "react";
 export type QuickAddDefaults = {
   dueDate?: string | null;
   projectId?: string | null;
+  labelIds?: string[];
 };
 
 export type QuickAddContextValue = {

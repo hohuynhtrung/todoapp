@@ -185,3 +185,19 @@ export const DownloadIcon = (p: IconProps) => (
     <path d="M12 4.5v10M8.500 11l3.500 3.500 3.500-3.500M5 19h14" />
   </svg>
 );
+
+export const TagIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M4.500 11.500l6.500-6.500a1.500 1.500 0 0 1 1-.5H18a1.500 1.500 0 0 1 1.500 1.500V12a1.500 1.500 0 0 1-.5 1l-6.500 6.500a1.500 1.500 0 0 1-2 0l-5-5a1.500 1.500 0 0 1 0-2z" />
+    <circle cx="15" cy="9" r="1" fill="currentColor" />
+  </svg>
+);
+
+export const StarIcon = ({
+  filled = false,
+  ...p
+}: IconProps & { filled?: boolean }) => (
+  <svg {...base} {...p} fill={filled ? "currentColor" : "none"}>
+    <path d="M12 4.500l2.200 4.600 5 .7-3.600 3.500.9 5-4.500-2.400-4.500 2.400.9-5-3.600-3.500 5-.7z" />
+  </svg>
+);

@@ -27,6 +27,9 @@ const MESSAGES: Record<string, string> = {
   EMAIL_TAKEN: "This email is already registered.",
   INVALID_TOKEN: "This link is invalid or has expired.",
   VALIDATION_ERROR: "Please check the highlighted fields.",
+  LABEL_EXISTS: "A label with this name already exists.",
+  LABEL_LIMIT: "You've reached the maximum number of labels.",
+  FILTER_LIMIT: "You've reached the maximum number of filters.",
 };
 
 export function getErrorMessage(

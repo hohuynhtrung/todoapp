@@ -9,6 +9,8 @@ import { ToastProvider } from "@/contexts/ToastProvider";
 import { TasksProvider } from "@/contexts/TasksProvider";
 import { QuickAddProvider } from "@/contexts/QuickAddProvider";
 import { ProjectsProvider } from "@/contexts/ProjectsProvider";
+import { LabelsProvider } from "@/contexts/LabelsProvider";
+import { FiltersProvider } from "@/contexts/FiltersProvider";
 
 function AppShell() {
   const sidebar = useResizableSidebar();
@@ -59,9 +61,13 @@ export default function AppLayout() {
     <ToastProvider>
       <TasksProvider>
         <ProjectsProvider>
-          <QuickAddProvider>
-            <AppShell />
-          </QuickAddProvider>
+          <LabelsProvider>
+            <FiltersProvider>
+              <QuickAddProvider>
+                <AppShell />
+              </QuickAddProvider>
+            </FiltersProvider>
+          </LabelsProvider>
         </ProjectsProvider>
       </TasksProvider>
     </ToastProvider>

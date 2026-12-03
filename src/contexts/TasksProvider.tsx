@@ -167,6 +167,16 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     setItems((prev) => prev.filter((t) => t.projectId !== projectId));
   }, []);
 
+  const removeLocalLabel = useCallback((labelId: string) => {
+    setItems((prev) =>
+      prev.map((t) =>
+        t.labelIds.includes(labelId)
+          ? { ...t, labelIds: t.labelIds.filter((id) => id !== labelId) }
+          : t,
+      ),
+    );
+  }, []);
+
   const value = useMemo<TasksContextValue>(
     () => ({
       tasks,
@@ -179,6 +189,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       rescheduleTasks,
       removeLocalByProject,
       reopenTask,
+      removeLocalLabel,
     }),
     [
       tasks,
@@ -190,6 +201,8 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       deleteTask,
       rescheduleTasks,
       removeLocalByProject,
+      reopenTask,
+      removeLocalLabel,
     ],
   );
 

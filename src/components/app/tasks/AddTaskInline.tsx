@@ -6,11 +6,13 @@ import TaskForm from "./TaskForm";
 type Props = {
   defaultDueDate?: string | null;
   defaultProjectId?: string | null;
+  defaultLabelIds?: string[];
 };
 
 export default function AddTaskInline({
   defaultDueDate,
   defaultProjectId,
+  defaultLabelIds,
 }: Props) {
   const { addTask } = useTasks();
   const [open, setOpen] = useState(false);
@@ -35,6 +37,7 @@ export default function AddTaskInline({
         key={formKey}
         defaultDueDate={defaultDueDate}
         defaultProjectId={defaultProjectId}
+        defaultLabelIds={defaultLabelIds}
         submitLabel="Add task"
         onCancel={() => setOpen(false)}
         onSubmit={async (values) => {

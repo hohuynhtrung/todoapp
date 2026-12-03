@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLabels } from "@/contexts/labels-context";
 import { useProjects } from "@/contexts/projects-context";
 import { useTasks } from "@/contexts/tasks-context";
 import { DUE_TONE_CLASS, describeDue, todayISO } from "@/utils/date";
@@ -10,10 +11,12 @@ import {
   EditIcon,
   HashIcon,
   InboxIcon,
+  TagIcon,
   TrashIcon,
 } from "../icons";
 import TaskForm from "./TaskForm";
 import { priorityColor } from "./priority";
+import type { Label } from "@/types/label";
 import type { Task } from "@/types/task";
 
 type Props = { task: Task; showProject?: boolean };
@@ -21,6 +24,7 @@ type Props = { task: Task; showProject?: boolean };
 export default function TaskItem({ task, showProject = false }: Props) {
   const { updateTask, completeTask, deleteTask } = useTasks();
   const { projects } = useProjects();
+  const { labels } = useLabels();
   const [editing, setEditing] = useState(false);
   const [checked, setChecked] = useState(false);
 
@@ -29,6 +33,9 @@ export default function TaskItem({ task, showProject = false }: Props) {
   const project = task.projectId
     ? projects.find((p) => p.id === task.projectId)
     : undefined;
+  const taskLabels = task.labelIds
+    .map((id) => labels.find((l) => l.id === id))
+    .filter((l): l is Label => Boolean(l));
 
   if (editing) {
     return (
@@ -40,6 +47,7 @@ export default function TaskItem({ task, showProject = false }: Props) {
             dueDate: task.dueDate,
             priority: task.priority,
             projectId: task.projectId,
+            labelIds: task.labelIds,
           }}
           submitLabel="Save"
           onCancel={() => setEditing(false)}
@@ -100,13 +108,30 @@ export default function TaskItem({ task, showProject = false }: Props) {
             {task.description}
           </p>
         )}
-        {due && (
-          <p
-            className={`mt-0.5 flex items-center gap-1 text-[12px] ${DUE_TONE_CLASS[due.tone]}`}
-          >
-            <CalendarIcon width={14} height={14} />
-            {due.label}
-          </p>
+        {(due || taskLabels.length > 0) && (
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px]">
+            {due && (
+              <span
+                className={`flex items-center gap-1 ${DUE_TONE_CLASS[due.tone]}`}
+              >
+                <CalendarIcon width={14} height={14} />
+                {due.label}
+              </span>
+            )}
+            {taskLabels.map((l) => (
+              <span
+                key={l.id}
+                className="flex items-center gap-1 text-[#202020]/60"
+              >
+                <TagIcon
+                  width={13}
+                  height={13}
+                  style={{ color: projectColorHex(l.color) }}
+                />
+                {l.name}
+              </span>
+            ))}
+          </div>
         )}
       </div>
 

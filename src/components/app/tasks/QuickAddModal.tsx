@@ -33,13 +33,14 @@ export default function QuickAddModal({ defaults, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label="Quick add task"
-        className="w-full max-w-[550px] rounded-xl bg-white shadow-[0_12px_48px_rgba(0,0,0,0.2)]"
+        className="w-full max-w-137.5 rounded-xl bg-white shadow-[0_12px_48px_rgba(0,0,0,0.2)]"
       >
         <TaskForm
           key={formKey}
           variant="modal"
           defaultDueDate={defaults.dueDate}
           defaultProjectId={defaults.projectId}
+          defaultLabelIds={defaults.labelIds}
           submitLabel="Add task"
           onCancel={onClose}
           onSubmit={async (values) => {
