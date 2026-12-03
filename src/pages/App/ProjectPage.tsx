@@ -3,13 +3,13 @@ import PageTopBar, { DisplayButton } from "@/components/app/PageTopBar";
 import { HashIcon } from "@/components/app/icons";
 import ProjectMenu from "@/components/app/projects/ProjectMenu";
 import AddTaskInline from "@/components/app/tasks/AddTaskInline";
-import TaskList from "@/components/app/tasks/TaskList";
 import TasksGate from "@/components/app/tasks/TasksGate";
 import { useProjects } from "@/contexts/projects-context";
 import { useQuickAdd } from "@/contexts/quick-add-context";
 import { useTasks } from "@/contexts/tasks-context";
 import { PlusIcon } from "@/components/app/icons";
 import { projectColorHex } from "@/utils/project-colors";
+import SortableTaskList from "@/components/app/tasks/SortableTaskList";
 
 export default function ProjectPage() {
   const { projectId } = useParams();
@@ -59,7 +59,7 @@ export default function ProjectPage() {
         <TasksGate status={status} onRetry={retry}>
           {projectTasks.length > 0 ? (
             <div className="mt-4">
-              <TaskList tasks={projectTasks} />
+              <SortableTaskList tasks={projectTasks} />
               <AddTaskInline defaultProjectId={project?.id} />
             </div>
           ) : (

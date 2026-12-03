@@ -11,6 +11,7 @@ export type ProjectsContextValue = {
   openAddProject: () => void;
   openEditProject: (project: Project) => void;
   openDeleteProject: (project: Project) => void;
+  reorderProjects: (orderedIds: string[]) => Promise<void>;
 };
 
 export const ProjectsContext = createContext<ProjectsContextValue | null>(null);

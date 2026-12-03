@@ -15,4 +15,7 @@ export const projectsApi = {
 
   remove: (id: string) =>
     request<null>(`/projects/${id}`, { method: "DELETE" }),
+
+  reorder: (orderedIds: string[]) =>
+    request<null>("/projects/reorder", { method: "PUT", body: { orderedIds } }),
 };

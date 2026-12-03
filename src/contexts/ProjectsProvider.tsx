@@ -96,6 +96,31 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     show("Project deleted");
   };
 
+  const reorderProjects = useCallback(
+    async (orderedIds: string[]) => {
+      const snapshot = projects;
+      const byId = new Map(projects.map((p) => [p.id, p]));
+      const reordered = orderedIds
+        .map((id, i) => {
+          const p = byId.get(id);
+          return p ? { ...p, position: i + 1 } : undefined;
+        })
+        .filter((p): p is Project => p !== undefined);
+      const rest = projects.filter((p) => !orderedIds.includes(p.id));
+
+      setProjects([...reordered, ...rest]);
+      try {
+        await projectsApi.reorder(orderedIds);
+      } catch {
+        setProjects(snapshot);
+        show("Couldn’t save the new order. Please try again.", {
+          tone: "error",
+        });
+      }
+    },
+    [projects, show],
+  );
+
   const openAddProject = useCallback(() => setDialog({ type: "add" }), []);
   const openEditProject = useCallback(
     (project: Project) => setDialog({ type: "edit", project }),
@@ -114,6 +139,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
       openAddProject,
       openEditProject,
       openDeleteProject,
+      reorderProjects,
     }),
     [
       projects,
@@ -122,6 +148,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
       openAddProject,
       openEditProject,
       openDeleteProject,
+      reorderProjects,
     ],
   );
 

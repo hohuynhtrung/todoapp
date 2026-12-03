@@ -8,6 +8,7 @@ export type Task = {
   dueDate: string | null; // "YYYY-MM-DD"
   projectId: string | null;
   labelIds: string[];
+  position: number;
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;

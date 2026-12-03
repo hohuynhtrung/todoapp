@@ -9,19 +9,21 @@ import {
   CalendarIcon,
   CheckIcon,
   EditIcon,
+  GripIcon,
   HashIcon,
   InboxIcon,
   TagIcon,
   TrashIcon,
 } from "../icons";
+import type { DragBindings } from "../dnd/drag";
 import TaskForm from "./TaskForm";
 import { priorityColor } from "./priority";
 import type { Label } from "@/types/label";
 import type { Task } from "@/types/task";
 
-type Props = { task: Task; showProject?: boolean };
+type Props = { task: Task; showProject?: boolean; drag?: DragBindings };
 
-export default function TaskItem({ task, showProject = false }: Props) {
+export default function TaskItem({ task, showProject = false, drag }: Props) {
   const { updateTask, completeTask, deleteTask } = useTasks();
   const { projects } = useProjects();
   const { labels } = useLabels();
@@ -39,7 +41,11 @@ export default function TaskItem({ task, showProject = false }: Props) {
 
   if (editing) {
     return (
-      <li className="border-b border-[#202020]/[0.08] py-2">
+      <li
+        ref={drag?.setNodeRef}
+        style={drag?.style}
+        className="border-b border-[#202020]/8 py-2"
+      >
         <TaskForm
           initial={{
             title: task.title,
@@ -66,12 +72,33 @@ export default function TaskItem({ task, showProject = false }: Props) {
   };
 
   return (
-    <li className="group flex items-start gap-2.5 border-b border-[#202020]/[0.08] py-2">
+    <li
+      ref={drag?.setNodeRef}
+      style={drag?.style}
+      className={`group relative flex items-start gap-2.5 border-b border-[#202020]/[0.08] py-2 ${
+        drag?.isDragging
+          ? "rounded-md bg-white shadow-[0_4px_16px_rgba(0,0,0,0.15)]"
+          : ""
+      }`}
+    >
+      {drag && (
+        <button
+          type="button"
+          ref={drag.setActivatorNodeRef}
+          {...drag.attributes}
+          {...drag.listeners}
+          aria-label={`Reorder task: ${task.title}`}
+          className="absolute -left-5 top-2.5 flex h-5 w-4 cursor-grab touch-none items-center justify-center text-[#202020]/35 opacity-0 hover:text-[#202020]/70 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-60"
+        >
+          <GripIcon width={14} height={14} />
+        </button>
+      )}
+
       <button
         type="button"
         onClick={handleComplete}
         aria-label={`Complete task: ${task.title}`}
-        className="group/check mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors"
+        className="group/check mt-0.75 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors"
         style={{
           borderColor: color,
           background: checked ? color : `${color}1f`,
@@ -97,7 +124,7 @@ export default function TaskItem({ task, showProject = false }: Props) {
         className="min-w-0 flex-1 cursor-pointer"
       >
         <p
-          className={`break-words text-[14px] leading-[22px] ${
+          className={`wrap-break-word text-[14px] leading-5.5 ${
             checked ? "text-[#202020]/40 line-through" : ""
           }`}
         >
@@ -148,7 +175,7 @@ export default function TaskItem({ task, showProject = false }: Props) {
       </div>
 
       {showProject && (
-        <span className="hidden max-w-[150px] shrink-0 items-center gap-1 self-end pb-0.5 text-[12px] text-[#202020]/55 sm:flex">
+        <span className="hidden max-w-37.5 shrink-0 items-center gap-1 self-end pb-0.5 text-[12px] text-[#202020]/55 sm:flex">
           <span className="truncate">{project ? project.name : "Inbox"}</span>
           {project ? (
             <HashIcon

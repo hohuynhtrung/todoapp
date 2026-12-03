@@ -201,3 +201,12 @@ export const StarIcon = ({
     <path d="M12 4.500l2.200 4.600 5 .7-3.600 3.500.9 5-4.500-2.400-4.500 2.400.9-5-3.600-3.500 5-.7z" />
   </svg>
 );
+
+export const GripIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path
+      strokeWidth="2.600"
+      d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"
+    />
+  </svg>
+);

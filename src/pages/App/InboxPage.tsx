@@ -1,11 +1,11 @@
 import PageTopBar from "@/components/app/PageTopBar";
 import InboxEmptyState from "@/components/app/inbox/InboxEmptyState";
 import AddTaskInline from "@/components/app/tasks/AddTaskInline";
-import TaskList from "@/components/app/tasks/TaskList";
 import TasksGate from "@/components/app/tasks/TasksGate";
 import { InboxIcon } from "@/components/app/icons";
 import { useQuickAdd } from "@/contexts/quick-add-context";
 import { useTasks } from "@/contexts/tasks-context";
+import SortableTaskList from "@/components/app/tasks/SortableTaskList";
 
 export default function InboxPage() {
   const { tasks: allTasks, status, reload } = useTasks();
@@ -25,7 +25,7 @@ export default function InboxPage() {
         <TasksGate status={status} onRetry={reload}>
           {tasks.length > 0 ? (
             <div className="mt-4">
-              <TaskList tasks={tasks} />
+              <SortableTaskList tasks={tasks} />
               <AddTaskInline />
             </div>
           ) : (

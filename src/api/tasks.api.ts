@@ -29,4 +29,7 @@ export const tasksApi = {
       `/tasks?${qs.toString()}`,
     );
   },
+
+  reorder: (orderedIds: string[]) =>
+    request<null>("/tasks/reorder", { method: "PUT", body: { orderedIds } }),
 };

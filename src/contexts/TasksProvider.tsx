@@ -50,10 +50,13 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const tasks = useMemo(
-    () => [...items].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+    () =>
+      [...items].sort(
+        (a, b) =>
+          a.position - b.position || a.createdAt.localeCompare(b.createdAt),
+      ),
     [items],
   );
-
   const addTask = useCallback(async (input: TaskInput) => {
     const { task } = await tasksApi.create(input);
     setItems((prev) => [...prev, task]);
@@ -163,6 +166,37 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     [updateTask, show],
   );
 
+  // Kéo thả: đổi thứ tự ngay trên giao diện, lỗi thì trả lại vị trí cũ
+  const reorderTasks = useCallback(
+    async (orderedIds: string[]) => {
+      const target = new Map(orderedIds.map((id, i) => [id, i + 1] as const));
+      const previous = new Map(
+        items
+          .filter((t) => target.has(t.id))
+          .map((t) => [t.id, t.position] as const),
+      );
+
+      setItems((prev) =>
+        prev.map((t) =>
+          target.has(t.id) ? { ...t, position: target.get(t.id)! } : t,
+        ),
+      );
+      try {
+        await tasksApi.reorder(orderedIds);
+      } catch {
+        setItems((prev) =>
+          prev.map((t) =>
+            previous.has(t.id) ? { ...t, position: previous.get(t.id)! } : t,
+          ),
+        );
+        show("Couldn’t save the new order. Please try again.", {
+          tone: "error",
+        });
+      }
+    },
+    [items, show],
+  );
+
   const removeLocalByProject = useCallback((projectId: string) => {
     setItems((prev) => prev.filter((t) => t.projectId !== projectId));
   }, []);
@@ -190,6 +224,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       removeLocalByProject,
       reopenTask,
       removeLocalLabel,
+      reorderTasks,
     }),
     [
       tasks,
@@ -203,6 +238,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       removeLocalByProject,
       reopenTask,
       removeLocalLabel,
+      reorderTasks,
     ],
   );
 
