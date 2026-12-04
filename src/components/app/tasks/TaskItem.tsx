@@ -75,10 +75,8 @@ export default function TaskItem({ task, showProject = false, drag }: Props) {
     <li
       ref={drag?.setNodeRef}
       style={drag?.style}
-      className={`group relative flex items-start gap-2.5 border-b border-[#202020]/[0.08] py-2 ${
-        drag?.isDragging
-          ? "rounded-md bg-white shadow-[0_4px_16px_rgba(0,0,0,0.15)]"
-          : ""
+      className={`group relative flex items-start gap-2.5 border-b border-[#202020]/8 py-2 ${
+        drag?.isDragging ? "opacity-40" : ""
       }`}
     >
       {drag && (
@@ -87,7 +85,16 @@ export default function TaskItem({ task, showProject = false, drag }: Props) {
           ref={drag.setActivatorNodeRef}
           {...drag.attributes}
           {...drag.listeners}
-          aria-label={`Reorder task: ${task.title}`}
+          aria-label={
+            drag.sortable
+              ? `Reorder or move task: ${task.title}`
+              : `Move task: ${task.title}`
+          }
+          title={
+            drag.sortable
+              ? "Drag to reorder, or drop on a project to move"
+              : "Drag onto a project to move"
+          }
           className="absolute -left-5 top-2.5 flex h-5 w-4 cursor-grab touch-none items-center justify-center text-[#202020]/35 opacity-0 hover:text-[#202020]/70 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-60"
         >
           <GripIcon width={14} height={14} />

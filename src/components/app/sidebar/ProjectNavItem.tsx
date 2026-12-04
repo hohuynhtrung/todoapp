@@ -6,19 +6,27 @@ import ProjectMenu from "../projects/ProjectMenu";
 import { activeClass, idleClass, itemClass } from "./SidebarNavItem";
 import type { Project } from "@/types/project";
 
-type Props = { project: Project; count: number; drag?: DragBindings };
+type Props = {
+  project: Project;
+  count: number;
+  drag?: DragBindings;
+  dropActive?: boolean; // đang có task được rê vào dòng này
+};
 
-export default function ProjectNavItem({ project, count, drag }: Props) {
+export default function ProjectNavItem({
+  project,
+  count,
+  drag,
+  dropActive = false,
+}: Props) {
   return (
     <li
       ref={drag?.setNodeRef}
       style={drag?.style}
       {...drag?.listeners}
-      className={`group/item relative ${
-        drag?.isDragging
-          ? "rounded-lg bg-[#fcfaf8] shadow-[0_4px_16px_rgba(0,0,0,0.15)]"
-          : ""
-      }`}
+      className={`group/item relative rounded-lg transition-shadow ${
+        drag?.isDragging ? "opacity-40" : ""
+      } ${dropActive ? "bg-[#ffefe5] ring-2 ring-[#dc4c3e]/40" : ""}`}
     >
       <NavLink
         to={`/app/project/${project.id}`}

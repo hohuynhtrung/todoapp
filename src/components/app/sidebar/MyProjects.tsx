@@ -1,35 +1,16 @@
 import { useMemo, useState } from "react";
-import {
-  DndContext,
-  MouseSensor,
-  TouchSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  arrayMove,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
+import { SortableContext } from "@dnd-kit/sortable";
 import { useProjects } from "@/contexts/projects-context";
 import { useTasks } from "@/contexts/tasks-context";
+import { ownItemsOnlyStrategy } from "../dnd/strategy";
 import IconButton from "../IconButton";
 import { ChevronDownIcon, PlusIcon } from "../icons";
 import SortableProjectNavItem from "./SortableProjectNavItem";
 
 export default function MyProjects() {
-  const { projects, openAddProject, reorderProjects } = useProjects();
+  const { projects, openAddProject } = useProjects();
   const { tasks } = useTasks();
   const [expanded, setExpanded] = useState(true);
-
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, {
-      activationConstraint: { delay: 250, tolerance: 6 },
-    }),
-  );
 
   // Số task chưa hoàn thành của từng project
   const counts = useMemo(() => {
@@ -39,16 +20,6 @@ export default function MyProjects() {
     }
     return map;
   }, [tasks]);
-
-  const ids = projects.map((p) => p.id);
-
-  const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over || active.id === over.id) return;
-    const from = ids.indexOf(String(active.id));
-    const to = ids.indexOf(String(over.id));
-    if (from < 0 || to < 0) return;
-    void reorderProjects(arrayMove(ids, from, to));
-  };
 
   return (
     <section>
@@ -76,23 +47,20 @@ export default function MyProjects() {
       </div>
 
       {expanded && (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
+        <SortableContext
+          items={projects.map((p) => p.id)}
+          strategy={ownItemsOnlyStrategy}
         >
-          <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-            <ul className="space-y-0.5">
-              {projects.map((p) => (
-                <SortableProjectNavItem
-                  key={p.id}
-                  project={p}
-                  count={counts.get(p.id) ?? 0}
-                />
-              ))}
-            </ul>
-          </SortableContext>
-        </DndContext>
+          <ul className="space-y-0.5">
+            {projects.map((p) => (
+              <SortableProjectNavItem
+                key={p.id}
+                project={p}
+                count={counts.get(p.id) ?? 0}
+              />
+            ))}
+          </ul>
+        </SortableContext>
       )}
     </section>
   );

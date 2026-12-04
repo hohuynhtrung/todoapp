@@ -11,6 +11,7 @@ import { QuickAddProvider } from "@/contexts/QuickAddProvider";
 import { ProjectsProvider } from "@/contexts/ProjectsProvider";
 import { LabelsProvider } from "@/contexts/LabelsProvider";
 import { FiltersProvider } from "@/contexts/FiltersProvider";
+import AppDndProvider from "@/components/app/dnd/AppDndProvider";
 
 function AppShell() {
   const sidebar = useResizableSidebar();
@@ -31,28 +32,30 @@ function AppShell() {
   }, []);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-white text-[#202020]">
-      <Sidebar sidebar={sidebar} onOpenSearch={openSearch} />
+    <AppDndProvider sidebarCollapsed={sidebar.collapsed}>
+      <div className="flex h-screen overflow-hidden bg-white text-[#202020]">
+        <Sidebar sidebar={sidebar} onOpenSearch={openSearch} />
 
-      <main className="relative min-w-0 flex-1 overflow-y-auto">
-        {sidebar.collapsed && (
-          <IconButton
-            label="Open sidebar"
-            onClick={sidebar.toggle}
-            className="absolute left-3 top-3 z-10"
-          >
-            <SidebarToggleIcon />
-          </IconButton>
-        )}
-        <Outlet />
-      </main>
+        <main className="relative min-w-0 flex-1 overflow-y-auto">
+          {sidebar.collapsed && (
+            <IconButton
+              label="Open sidebar"
+              onClick={sidebar.toggle}
+              className="absolute left-3 top-3 z-10"
+            >
+              <SidebarToggleIcon />
+            </IconButton>
+          )}
+          <Outlet />
+        </main>
 
-      <CommandMenu
-        open={searchOpen}
-        onClose={closeSearch}
-        toggleSidebar={sidebar.toggle}
-      />
-    </div>
+        <CommandMenu
+          open={searchOpen}
+          onClose={closeSearch}
+          toggleSidebar={sidebar.toggle}
+        />
+      </div>
+    </AppDndProvider>
   );
 }
 

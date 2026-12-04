@@ -14,7 +14,7 @@ export default function SortableTaskItem({ task, showProject = false }: Props) {
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: task.id });
+  } = useSortable({ id: task.id, data: { type: "task" } });
 
   return (
     <TaskItem
@@ -27,6 +27,7 @@ export default function SortableTaskItem({ task, showProject = false }: Props) {
         listeners,
         style: dragStyle(transform, transition, isDragging),
         isDragging,
+        sortable: true,
       }}
     />
   );

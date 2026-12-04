@@ -5,7 +5,7 @@ import type {
 } from "@dnd-kit/core";
 import type { Transform } from "@dnd-kit/utilities";
 
-// Các mảnh cần thiết để một dòng danh sách tham gia kéo thả (lấy từ useSortable)
+// Các mảnh cần thiết để một dòng danh sách tham gia kéo thả
 export type DragBindings = {
   setNodeRef: (node: HTMLElement | null) => void;
   setActivatorNodeRef: (node: HTMLElement | null) => void;
@@ -13,9 +13,11 @@ export type DragBindings = {
   listeners: DraggableSyntheticListeners;
   style: CSSProperties;
   isDragging: boolean;
+  // true: kéo để đổi thứ tự trong danh sách (và chuyển project); false: chỉ để chuyển project
+  sortable: boolean;
 };
 
-// Chỉ cho dịch chuyển theo chiều dọc; dòng đang kéo nổi lên trên các dòng khác
+// Chỉ cho dịch chuyển theo chiều dọc (dòng nhường chỗ cho dòng đang kéo)
 export function dragStyle(
   transform: Transform | null,
   transition: string | undefined,

@@ -21,6 +21,7 @@ import { useTasks } from "@/contexts/tasks-context";
 import { todayISO } from "@/utils/date";
 import MoreMenu from "@/components/app/sidebar/MoreMenu";
 import Favorites from "./Favorites";
+import InboxDropTarget from "./InboxDropTarget";
 
 type Props = {
   sidebar: ReturnType<typeof useResizableSidebar>;
@@ -107,14 +108,14 @@ export default function Sidebar({ sidebar, onOpenSearch }: Props) {
                 onClick={onOpenSearch}
               />
             </li>
-            <li>
+            <InboxDropTarget>
               <SidebarLink
                 to="/app/inbox"
                 icon={<InboxIcon />}
                 label="Inbox"
                 count={inboxCount}
               />
-            </li>
+            </InboxDropTarget>
             <li>
               <SidebarLink
                 to="/app/today"
