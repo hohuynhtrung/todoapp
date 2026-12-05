@@ -18,10 +18,11 @@ import UserMenu from "./UserMenu";
 import type { useResizableSidebar } from "@/hooks/useResizableSidebar";
 import { useQuickAdd } from "@/contexts/quick-add-context";
 import { useTasks } from "@/contexts/tasks-context";
-import { todayISO } from "@/utils/date";
+import { addDays, todayISO } from "@/utils/date";
 import MoreMenu from "@/components/app/sidebar/MoreMenu";
 import Favorites from "./Favorites";
 import InboxDropTarget from "./InboxDropTarget";
+import DateDropTarget from "./DateDropTarget";
 
 type Props = {
   sidebar: ReturnType<typeof useResizableSidebar>;
@@ -116,21 +117,21 @@ export default function Sidebar({ sidebar, onOpenSearch }: Props) {
                 count={inboxCount}
               />
             </InboxDropTarget>
-            <li>
+            <DateDropTarget id="sidebar-today" date={todayStr}>
               <SidebarLink
                 to="/app/today"
                 icon={<TodayIcon day={dayOfMonth} />}
                 label="Today"
                 count={todayCount}
               />
-            </li>
-            <li>
+            </DateDropTarget>
+            <DateDropTarget id="sidebar-upcoming" date={addDays(todayStr, 1)}>
               <SidebarLink
                 to="/app/upcoming"
                 icon={<UpcomingIcon />}
                 label="Upcoming"
               />
-            </li>
+            </DateDropTarget>
             <li>
               <MoreMenu />
             </li>

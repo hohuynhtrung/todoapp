@@ -23,6 +23,7 @@ import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useProjects } from "@/contexts/projects-context";
 import { useTasks } from "@/contexts/tasks-context";
 import { useToast } from "@/contexts/toast-context";
+import { describeDue, todayISO } from "@/utils/date";
 import { ProjectDragPreview, TaskDragPreview } from "./DragPreviews";
 import type { Task } from "@/types/task";
 
@@ -53,23 +54,34 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
     }),
   );
 
-  // Ưu tiên mục mà con trỏ đang nằm trong; không có thì lấy mục gần nhất.
-  // Sidebar thu gọn thì bỏ qua các mục của sidebar (chúng bị ẩn nhưng vẫn còn trong DOM).
   const collisionDetection = useCallback<CollisionDetection>(
     (args) => {
-      const droppableContainers = sidebarCollapsed
-        ? args.droppableContainers.filter((c) => {
-            const kind = c.data.current?.type;
-            return kind !== "project" && kind !== "inbox";
-          })
+      // Sidebar thu gọn: các mục của sidebar bị ẩn nhưng vẫn còn trong DOM nên phải loại ra
+      const containers = sidebarCollapsed
+        ? args.droppableContainers.filter(
+            (c) => c.data.current?.area !== "sidebar",
+          )
         : args.droppableContainers;
-      const scoped = { ...args, droppableContainers };
+      const scoped = { ...args, droppableContainers: containers };
+
+      // 1) Mục nào đang nằm dưới con trỏ thì thả vào mục đó
       const within = pointerWithin(scoped);
-      return within.length > 0 ? within : closestCenter(scoped);
+      if (within.length > 0) return within;
+
+      // 2) Không có mục nào dưới con trỏ: chỉ dùng "gần nhất" để đổi thứ tự trong cùng loại
+      //    (thả ở khoảng trống thì không được chuyển task vào project hay ngày nào cả)
+      const kind = args.active.data.current?.type;
+      return closestCenter({
+        ...scoped,
+        droppableContainers: containers.filter(
+          (c) => c.data.current?.type === kind,
+        ),
+      });
     },
     [sidebarCollapsed],
   );
 
+  // Chuyển task sang project khác (hoặc về Inbox)
   const moveTask = async (task: Task, targetProjectId: string | null) => {
     if ((task.projectId ?? null) === targetProjectId) return; // thả vào chính project hiện tại
     const previousProjectId = task.projectId;
@@ -96,6 +108,31 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
     });
   };
 
+  // Đặt ngày hạn cho task (thả lên Today, Upcoming hoặc một khối ngày)
+  const scheduleTask = async (task: Task, date: string) => {
+    if (task.dueDate === date) return; // đã đúng ngày đó
+    const previousDate = task.dueDate;
+    const label = describeDue(date, todayISO()).label;
+
+    try {
+      await updateTask(task.id, { dueDate: date });
+    } catch {
+      show("Couldn’t reschedule the task. Please try again.", {
+        tone: "error",
+      });
+      return;
+    }
+
+    show(`Task scheduled for ${label}`, {
+      actionLabel: "Undo",
+      onAction: () => {
+        updateTaskRef.current(task.id, { dueDate: previousDate }).catch(() => {
+          show("Couldn’t undo the change.", { tone: "error" });
+        });
+      },
+    });
+  };
+
   const handleDragStart = ({ active }: DragStartEvent) => {
     const kind = active.data.current?.type;
     if (kind === "task" || kind === "project")
@@ -115,13 +152,18 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
       const task = tasks.find((t) => t.id === activeId);
       if (!task) return;
 
-      // Thả lên sidebar: chuyển project
+      // Thả lên sidebar hoặc một khối ngày: chuyển project / đặt ngày hạn
       if (overKind === "project") {
         void moveTask(task, overId);
         return;
       }
       if (overKind === "inbox") {
         void moveTask(task, null);
+        return;
+      }
+      if (overKind === "date") {
+        const date = over.data.current?.date as string | undefined;
+        if (date) void scheduleTask(task, date);
         return;
       }
 
@@ -162,7 +204,6 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
     >
       {children}
 
-      {/* Thẻ nổi theo con trỏ, không bị cắt bởi thanh cuộn của sidebar hay trang */}
       <DragOverlay>
         {activeTask ? (
           <TaskDragPreview task={activeTask} />

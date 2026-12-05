@@ -5,7 +5,7 @@ import { useDndContext, useDroppable } from "@dnd-kit/core";
 export default function InboxDropTarget({ children }: { children: ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({
     id: "inbox-dropzone",
-    data: { type: "inbox" },
+    data: { type: "inbox", area: "sidebar" },
   });
   const { active } = useDndContext();
   const highlight = isOver && active?.data.current?.type === "task";

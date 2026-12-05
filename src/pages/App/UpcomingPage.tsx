@@ -1,5 +1,6 @@
 import PageTopBar, { DisplayButton } from "@/components/app/PageTopBar";
 import AddTaskInline from "@/components/app/tasks/AddTaskInline";
+import DaySection from "@/components/app/tasks/DaySection";
 import TaskList from "@/components/app/tasks/TaskList";
 import TaskSection from "@/components/app/tasks/TaskSection";
 import TasksGate from "@/components/app/tasks/TasksGate";
@@ -23,7 +24,7 @@ export default function UpcomingPage() {
         <DisplayButton />
       </PageTopBar>
 
-      <div className="mx-auto w-full max-w-200 flex-1 px-6 pb-16">
+      <div className="mx-auto w-full max-w-[800px] flex-1 px-6 pb-16">
         <h1 className="mt-2 text-[26px] font-bold leading-none">Upcoming</h1>
 
         <TasksGate status={status} onRetry={reload}>
@@ -45,17 +46,17 @@ export default function UpcomingPage() {
           )}
 
           {nextDays.map((day) => (
-            <TaskSection key={day} title={sectionTitle(day, today)}>
+            <DaySection key={day} date={day} title={sectionTitle(day, today)}>
               <TaskList tasks={tasksDueOn(tasks, day)} showProject />
               <AddTaskInline defaultDueDate={day} />
-            </TaskSection>
+            </DaySection>
           ))}
 
           {later.map(([day, list]) => (
-            <TaskSection key={day} title={sectionTitle(day, today)}>
+            <DaySection key={day} date={day} title={sectionTitle(day, today)}>
               <TaskList tasks={list} showProject />
               <AddTaskInline defaultDueDate={day} />
-            </TaskSection>
+            </DaySection>
           ))}
         </TasksGate>
       </div>
