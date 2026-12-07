@@ -10,7 +10,7 @@ import SortableTaskList from "@/components/app/tasks/SortableTaskList";
 export default function InboxPage() {
   const { tasks: allTasks, status, reload } = useTasks();
   const { open: openQuickAdd } = useQuickAdd();
-  const tasks = allTasks.filter((t) => !t.projectId);
+  const tasks = allTasks.filter((t) => !t.projectId && !t.parentId);
 
   return (
     <div className="flex min-h-full flex-col">

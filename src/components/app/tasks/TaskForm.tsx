@@ -8,19 +8,23 @@ import {
 import { getErrorMessage } from "@/api/errors";
 import { useLabels } from "@/contexts/labels-context";
 import { useProjects } from "@/contexts/projects-context";
+import { useSections } from "@/contexts/sections-context";
 import { parseQuickAdd } from "@/utils/quick-add-parser";
 import { todayISO } from "@/utils/date";
 import DatePicker from "./DatePicker";
 import PriorityPicker from "./PriorityPicker";
 import LabelPicker from "../labels/LabelPicker";
 import ProjectPicker from "../projects/ProjectPicker";
+import SectionPicker from "../sections/SectionPicker";
 import type { Priority, TaskFormValues } from "@/types/task";
 
 type Props = {
   initial?: TaskFormValues; // có thì là chế độ sửa
   defaultDueDate?: string | null;
   defaultProjectId?: string | null;
+  defaultSectionId?: string | null;
   defaultLabelIds?: string[];
+  lockProject?: boolean; // task con: project và section theo task cha nên không cho chọn
   submitLabel: string;
   variant?: "inline" | "modal";
   onSubmit: (values: TaskFormValues) => Promise<void>;
@@ -31,7 +35,9 @@ export default function TaskForm({
   initial,
   defaultDueDate,
   defaultProjectId,
+  defaultSectionId,
   defaultLabelIds,
+  lockProject = false,
   submitLabel,
   variant = "inline",
   onSubmit,
@@ -39,6 +45,7 @@ export default function TaskForm({
 }: Props) {
   const today = todayISO();
   const { projects } = useProjects();
+  const { sections } = useSections();
   const { labels, createLabel } = useLabels();
   const titleRef = useRef<HTMLInputElement>(null);
 
@@ -52,6 +59,9 @@ export default function TaskForm({
   );
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     initial ? initial.projectId : (defaultProjectId ?? null),
+  );
+  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(
+    initial ? initial.sectionId : (defaultSectionId ?? null),
   );
   const [manualLabelIds, setManualLabelIds] = useState<string[]>(
     initial?.labelIds ?? defaultLabelIds ?? [],
@@ -71,8 +81,17 @@ export default function TaskForm({
     selectedProjectId && projects.some((p) => p.id === selectedProjectId)
       ? selectedProjectId
       : null;
+  // Section phải thuộc đúng project đang chọn
+  const sectionId =
+    projectId &&
+    selectedSectionId &&
+    sections.some(
+      (s) => s.id === selectedSectionId && s.projectId === projectId,
+    )
+      ? selectedSectionId
+      : null;
 
-  // Chỉ nhận diện @nhãn khi thêm mới (sửa task thì dùng nút Labels, tránh hiểu nhầm chữ "@abc" sẵn có)
+  // Chỉ nhận diện @nhãn khi thêm mới (sửa task thì dùng nút Labels)
   const parsed = parseQuickAdd(title, today, {
     date: manualDue === undefined,
     priority: manualPriority === undefined,
@@ -82,7 +101,6 @@ export default function TaskForm({
     manualDue !== undefined ? manualDue : (parsed.dueDate ?? null);
   const priority: Priority = manualPriority ?? parsed.priority ?? 4;
 
-  // Nhãn gõ trong tên: có sẵn thì dùng, chưa có thì tạo khi lưu
   const typed = parsed.labelNames.map((name) => ({
     name,
     label: labels.find((l) => l.name.toLowerCase() === name.toLowerCase()),
@@ -112,6 +130,7 @@ export default function TaskForm({
         dueDate,
         priority,
         projectId,
+        sectionId,
         labelIds: [...labelIds, ...createdIds],
       });
     } catch (err) {
@@ -171,12 +190,31 @@ export default function TaskForm({
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-[#202020]/10 px-3 py-2.5">
-        <ProjectPicker value={projectId} onChange={setSelectedProjectId} />
+        {lockProject ? (
+          <span className="text-[13px] text-[#202020]/55">Sub-task</span>
+        ) : (
+          <div className="flex min-w-0 items-center gap-1">
+            <ProjectPicker
+              value={projectId}
+              onChange={(id) => {
+                setSelectedProjectId(id);
+                setSelectedSectionId(null); // đổi project thì section cũ không còn hợp lệ
+              }}
+            />
+            {projectId && (
+              <SectionPicker
+                projectId={projectId}
+                value={sectionId}
+                onChange={setSelectedSectionId}
+              />
+            )}
+          </div>
+        )}
         <div className="flex shrink-0 gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-md bg-[#202020]/[0.06] px-3 py-1.5 text-[14px] font-medium hover:bg-[#202020]/10"
+            className="rounded-md bg-[#202020]/6 px-3 py-1.5 text-[14px] font-medium hover:bg-[#202020]/10"
           >
             Cancel
           </button>

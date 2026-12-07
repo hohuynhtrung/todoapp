@@ -30,6 +30,12 @@ export const tasksApi = {
     );
   },
 
-  reorder: (orderedIds: string[]) =>
-    request<null>("/tasks/reorder", { method: "PUT", body: { orderedIds } }),
+  reorder: (
+    orderedIds: string[],
+    container?: { parentId: string | null; sectionId: string | null },
+  ) =>
+    request<null>("/tasks/reorder", {
+      method: "PUT",
+      body: { orderedIds, container },
+    }),
 };

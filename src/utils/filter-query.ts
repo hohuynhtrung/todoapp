@@ -63,7 +63,6 @@ function termPredicate(raw: string, ctx: FilterContext): Predicate {
     return (t) => t.dueDate !== null && t.dueDate < today;
   if (s === "no date" || s === "no due date") return (t) => t.dueDate === null;
 
-  // "7 days": hạn từ hôm nay đến hết 6 ngày sau (không tính quá hạn)
   const days = s.match(/^(?:next\s+)?(\d{1,3})\s+days?$/);
   if (days) {
     const end = addDays(today, Number(days[1]));
@@ -77,6 +76,7 @@ function termPredicate(raw: string, ctx: FilterContext): Predicate {
   }
   if (s === "no priority") return (t) => t.priority === 4;
   if (s === "no labels") return (t) => t.labelIds.length === 0;
+  if (s === "subtask" || s === "sub-task") return (t) => t.parentId !== null;
 
   if (s.startsWith("@")) {
     const name = s.slice(1).trim();
@@ -181,7 +181,6 @@ export function compileFilter(
   }
 }
 
-// Kết quả bộ lọc: hạn gần nhất trước (không có hạn xuống cuối), cùng hạn thì ưu tiên cao trước
 export function sortFilterResults(tasks: Task[]) {
   return [...tasks].sort((a, b) => {
     if (a.dueDate !== b.dueDate) {

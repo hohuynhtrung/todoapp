@@ -1,11 +1,17 @@
 import { useSortable } from "@dnd-kit/sortable";
+import { useTasks } from "@/contexts/tasks-context";
 import { dragStyle } from "../dnd/drag";
 import TaskItem from "./TaskItem";
 import type { Task } from "@/types/task";
 
-type Props = { task: Task; showProject?: boolean };
+type Props = { task: Task; showProject?: boolean; depth: number };
 
-export default function SortableTaskItem({ task, showProject = false }: Props) {
+export default function SortableTaskItem({
+  task,
+  showProject = false,
+  depth,
+}: Props) {
+  const { childrenByParent } = useTasks();
   const {
     attributes,
     listeners,
@@ -20,6 +26,7 @@ export default function SortableTaskItem({ task, showProject = false }: Props) {
     <TaskItem
       task={task}
       showProject={showProject}
+      tree={{ children: childrenByParent.get(task.id) ?? [], depth }}
       drag={{
         setNodeRef,
         setActivatorNodeRef,

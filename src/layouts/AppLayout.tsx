@@ -12,6 +12,7 @@ import { ProjectsProvider } from "@/contexts/ProjectsProvider";
 import { LabelsProvider } from "@/contexts/LabelsProvider";
 import { FiltersProvider } from "@/contexts/FiltersProvider";
 import AppDndProvider from "@/components/app/dnd/AppDndProvider";
+import { SectionsProvider } from "@/contexts/SectionsProvider";
 
 function AppShell() {
   const sidebar = useResizableSidebar();
@@ -64,13 +65,15 @@ export default function AppLayout() {
     <ToastProvider>
       <TasksProvider>
         <ProjectsProvider>
-          <LabelsProvider>
-            <FiltersProvider>
-              <QuickAddProvider>
-                <AppShell />
-              </QuickAddProvider>
-            </FiltersProvider>
-          </LabelsProvider>
+          <SectionsProvider>
+            <LabelsProvider>
+              <FiltersProvider>
+                <QuickAddProvider>
+                  <AppShell />
+                </QuickAddProvider>
+              </FiltersProvider>
+            </LabelsProvider>
+          </SectionsProvider>
         </ProjectsProvider>
       </TasksProvider>
     </ToastProvider>

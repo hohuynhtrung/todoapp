@@ -19,7 +19,6 @@ export class ApiError extends Error {
   }
 }
 
-// Thông báo hiển thị cho người dùng, ánh xạ theo mã lỗi của API
 const MESSAGES: Record<string, string> = {
   NETWORK_ERROR: "Cannot reach the server. Please try again.",
   INVALID_CREDENTIALS: "Incorrect email or password.",
@@ -30,6 +29,14 @@ const MESSAGES: Record<string, string> = {
   LABEL_EXISTS: "A label with this name already exists.",
   LABEL_LIMIT: "You've reached the maximum number of labels.",
   FILTER_LIMIT: "You've reached the maximum number of filters.",
+  MAX_DEPTH: "Sub-tasks can be nested up to 4 levels deep.",
+  TASK_CYCLE: "A task can't become a sub-task of itself.",
+  SECTION_MISMATCH: "That section belongs to another project.",
+  SUBTASK_SECTION: "Sub-tasks stay in the same section as their parent.",
+  PARENT_NOT_FOUND: "The parent task no longer exists.",
+  SECTION_NOT_FOUND: "That section no longer exists.",
+  SECTION_LIMIT:
+    "You've reached the maximum number of sections for this project.",
 };
 
 export function getErrorMessage(

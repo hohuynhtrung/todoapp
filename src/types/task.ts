@@ -5,8 +5,10 @@ export type Task = {
   title: string;
   description: string;
   priority: Priority;
-  dueDate: string | null; // "YYYY-MM-DD"
+  dueDate: string | null;
   projectId: string | null;
+  sectionId: string | null;
+  parentId: string | null;
   labelIds: string[];
   position: number;
   completedAt: string | null;
@@ -20,6 +22,8 @@ export type TaskInput = {
   priority?: Priority;
   dueDate?: string | null;
   projectId?: string | null;
+  sectionId?: string | null;
+  parentId?: string | null;
   labelIds?: string[];
 };
 
@@ -31,5 +35,6 @@ export type TaskFormValues = {
   priority: Priority;
   dueDate: string | null;
   projectId: string | null;
+  sectionId: string | null;
   labelIds: string[];
 };

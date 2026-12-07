@@ -21,19 +21,25 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useProjects } from "@/contexts/projects-context";
+import { useSections } from "@/contexts/sections-context";
 import { useTasks } from "@/contexts/tasks-context";
 import { useToast } from "@/contexts/toast-context";
 import { describeDue, todayISO } from "@/utils/date";
-import { ProjectDragPreview, TaskDragPreview } from "./DragPreviews";
+import {
+  ProjectDragPreview,
+  SectionDragPreview,
+  TaskDragPreview,
+} from "./DragPreviews";
 import type { Task } from "@/types/task";
 
-type ActiveDrag = { kind: "task" | "project"; id: string } | null;
+type ActiveDrag = { kind: "task" | "project" | "section"; id: string } | null;
 
 type Props = { sidebarCollapsed: boolean; children: ReactNode };
 
 export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
-  const { tasks, reorderTasks, updateTask } = useTasks();
+  const { tasks, reorderTasks, updateTask, siblingsOf } = useTasks();
   const { projects, reorderProjects } = useProjects();
+  const { sections, reorderSections } = useSections();
   const { show } = useToast();
   const [active, setActive] = useState<ActiveDrag>(null);
 
@@ -43,7 +49,6 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
     updateTaskRef.current = updateTask;
   });
 
-  // Chuột: kéo sau 5px (để bấm vẫn hoạt động); cảm ứng: nhấn giữ 250ms (để vẫn cuộn được); bàn phím
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, {
@@ -63,14 +68,23 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
           )
         : args.droppableContainers;
       const scoped = { ...args, droppableContainers: containers };
+      const kind = args.active.data.current?.type;
+
+      // Kéo section: chỉ so với các section khác (bỏ qua task và sidebar)
+      if (kind === "section") {
+        return closestCenter({
+          ...scoped,
+          droppableContainers: containers.filter(
+            (c) => c.data.current?.type === "section",
+          ),
+        });
+      }
 
       // 1) Mục nào đang nằm dưới con trỏ thì thả vào mục đó
       const within = pointerWithin(scoped);
       if (within.length > 0) return within;
 
       // 2) Không có mục nào dưới con trỏ: chỉ dùng "gần nhất" để đổi thứ tự trong cùng loại
-      //    (thả ở khoảng trống thì không được chuyển task vào project hay ngày nào cả)
-      const kind = args.active.data.current?.type;
       return closestCenter({
         ...scoped,
         droppableContainers: containers.filter(
@@ -83,7 +97,7 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
 
   // Chuyển task sang project khác (hoặc về Inbox)
   const moveTask = async (task: Task, targetProjectId: string | null) => {
-    if ((task.projectId ?? null) === targetProjectId) return; // thả vào chính project hiện tại
+    if ((task.projectId ?? null) === targetProjectId) return;
     const previousProjectId = task.projectId;
     const targetName = targetProjectId
       ? (projects.find((p) => p.id === targetProjectId)?.name ?? "project")
@@ -110,7 +124,7 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
 
   // Đặt ngày hạn cho task (thả lên Today, Upcoming hoặc một khối ngày)
   const scheduleTask = async (task: Task, date: string) => {
-    if (task.dueDate === date) return; // đã đúng ngày đó
+    if (task.dueDate === date) return;
     const previousDate = task.dueDate;
     const label = describeDue(date, todayISO()).label;
 
@@ -133,10 +147,33 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
     });
   };
 
+  // Thả task vào một section (hoặc vùng "chưa thuộc section"): task gốc nằm cuối danh sách đó
+  const moveTaskToSection = (
+    task: Task,
+    sectionId: string | null,
+    projectId: string | null,
+  ) => {
+    if (task.parentId) {
+      show("Sub-tasks stay in the same section as their parent.", {
+        tone: "error",
+      });
+      return;
+    }
+    if (task.projectId !== projectId || task.sectionId === sectionId) return;
+    const targetIds = tasks
+      .filter(
+        (t) =>
+          !t.parentId && t.projectId === projectId && t.sectionId === sectionId,
+      )
+      .map((t) => t.id);
+    void reorderTasks([...targetIds, task.id], { parentId: null, sectionId });
+  };
+
   const handleDragStart = ({ active }: DragStartEvent) => {
     const kind = active.data.current?.type;
-    if (kind === "task" || kind === "project")
+    if (kind === "task" || kind === "project" || kind === "section") {
       setActive({ kind, id: String(active.id) });
+    }
   };
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
@@ -152,29 +189,52 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
       const task = tasks.find((t) => t.id === activeId);
       if (!task) return;
 
-      // Thả lên sidebar hoặc một khối ngày: chuyển project / đặt ngày hạn
-      if (overKind === "project") {
-        void moveTask(task, overId);
-        return;
-      }
-      if (overKind === "inbox") {
-        void moveTask(task, null);
-        return;
-      }
+      // Thả lên sidebar, khối ngày hoặc section
+      if (overKind === "project") return void moveTask(task, overId);
+      if (overKind === "inbox") return void moveTask(task, null);
       if (overKind === "date") {
         const date = over.data.current?.date as string | undefined;
         if (date) void scheduleTask(task, date);
         return;
       }
+      if (overKind === "section" || overKind === "unsectioned") {
+        const sectionId = overKind === "section" ? overId : null;
+        moveTaskToSection(
+          task,
+          sectionId,
+          (over.data.current?.projectId as string) ?? null,
+        );
+        return;
+      }
 
-      // Thả lên task khác: đổi thứ tự trong cùng danh sách (Inbox hoặc cùng một project)
+      // Thả lên một task khác
       if (overKind === "task" && activeId !== overId) {
-        const ids = tasks
-          .filter((t) => t.projectId === task.projectId)
-          .map((t) => t.id);
+        const overTask = tasks.find((t) => t.id === overId);
+        if (!overTask) return;
+
+        // Cùng nhóm anh em (cùng task cha và section): đổi thứ tự
+        const ids = siblingsOf(task).map((t) => t.id);
         const from = ids.indexOf(activeId);
         const to = ids.indexOf(overId);
-        if (from >= 0 && to >= 0) void reorderTasks(arrayMove(ids, from, to));
+        if (from >= 0 && to >= 0) {
+          void reorderTasks(arrayMove(ids, from, to));
+          return;
+        }
+
+        // Task gốc thả lên task gốc của section khác (cùng project): chuyển vào section đó, đúng vị trí
+        if (
+          !task.parentId &&
+          !overTask.parentId &&
+          task.projectId === overTask.projectId &&
+          task.sectionId !== overTask.sectionId
+        ) {
+          const targetIds = siblingsOf(overTask).map((t) => t.id);
+          targetIds.splice(targetIds.indexOf(overId), 0, activeId);
+          void reorderTasks(targetIds, {
+            parentId: null,
+            sectionId: overTask.sectionId,
+          });
+        }
       }
       return;
     }
@@ -184,6 +244,19 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
       const from = ids.indexOf(activeId);
       const to = ids.indexOf(overId);
       if (from >= 0 && to >= 0) void reorderProjects(arrayMove(ids, from, to));
+      return;
+    }
+
+    if (kind === "section" && overKind === "section" && activeId !== overId) {
+      const projectId = active.data.current?.projectId as string | undefined;
+      if (!projectId || over.data.current?.projectId !== projectId) return;
+      const ids = sections
+        .filter((s) => s.projectId === projectId)
+        .map((s) => s.id);
+      const from = ids.indexOf(activeId);
+      const to = ids.indexOf(overId);
+      if (from >= 0 && to >= 0)
+        void reorderSections(projectId, arrayMove(ids, from, to));
     }
   };
 
@@ -192,6 +265,10 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
   const activeProject =
     active?.kind === "project"
       ? projects.find((p) => p.id === active.id)
+      : undefined;
+  const activeSection =
+    active?.kind === "section"
+      ? sections.find((s) => s.id === active.id)
       : undefined;
 
   return (
@@ -209,6 +286,8 @@ export default function AppDndProvider({ sidebarCollapsed, children }: Props) {
           <TaskDragPreview task={activeTask} />
         ) : activeProject ? (
           <ProjectDragPreview project={activeProject} />
+        ) : activeSection ? (
+          <SectionDragPreview section={activeSection} />
         ) : null}
       </DragOverlay>
     </DndContext>
