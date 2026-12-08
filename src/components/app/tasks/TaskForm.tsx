@@ -17,6 +17,7 @@ import LabelPicker from "../labels/LabelPicker";
 import ProjectPicker from "../projects/ProjectPicker";
 import SectionPicker from "../sections/SectionPicker";
 import type { Priority, TaskFormValues } from "@/types/task";
+import { firstOccurrence, type Recurrence } from "@/utils/recurrence-core";
 
 type Props = {
   initial?: TaskFormValues; // có thì là chế độ sửa
@@ -57,6 +58,9 @@ export default function TaskForm({
   const [manualPriority, setManualPriority] = useState<Priority | undefined>(
     initial?.priority,
   );
+  const [manualRecurrence, setManualRecurrence] = useState<
+    Recurrence | null | undefined
+  >(initial ? initial.recurrence : undefined);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
     initial ? initial.projectId : (defaultProjectId ?? null),
   );
@@ -96,9 +100,18 @@ export default function TaskForm({
     date: manualDue === undefined,
     priority: manualPriority === undefined,
     labels: !initial,
+    recurrence: manualRecurrence === undefined,
   });
+  const recurrence =
+    manualRecurrence !== undefined
+      ? manualRecurrence
+      : (parsed.recurrence ?? null);
+  // Có lặp lại mà chưa chọn ngày: lấy ngày đầu tiên khớp quy tắc
   const dueDate =
-    manualDue !== undefined ? manualDue : (parsed.dueDate ?? null);
+    manualDue !== undefined
+      ? manualDue
+      : (parsed.dueDate ??
+        (recurrence ? firstOccurrence(recurrence, today) : null));
   const priority: Priority = manualPriority ?? parsed.priority ?? 4;
 
   const typed = parsed.labelNames.map((name) => ({
@@ -131,6 +144,7 @@ export default function TaskForm({
         priority,
         projectId,
         sectionId,
+        recurrence,
         labelIds: [...labelIds, ...createdIds],
       });
     } catch (err) {
@@ -145,6 +159,11 @@ export default function TaskForm({
       e.preventDefault();
       onCancel();
     }
+  };
+
+  const handleRecurrenceChange = (rule: Recurrence | null) => {
+    setManualRecurrence(rule);
+    if (rule) setManualDue(firstOccurrence(rule, today));
   };
 
   return (
@@ -177,7 +196,13 @@ export default function TaskForm({
           className="mt-1 w-full resize-none bg-transparent text-[14px] outline-none placeholder:text-[#202020]/40"
         />
         <div className="mt-1 flex flex-wrap items-center gap-2 pb-3">
-          <DatePicker value={dueDate} onChange={setManualDue} today={today} />
+          <DatePicker
+            value={dueDate}
+            recurrence={recurrence}
+            onChange={setManualDue}
+            onRecurrenceChange={handleRecurrenceChange}
+            today={today}
+          />
           <PriorityPicker value={priority} onChange={setManualPriority} />
           <LabelPicker
             value={labelIds}

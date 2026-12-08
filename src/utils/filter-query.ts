@@ -77,6 +77,7 @@ function termPredicate(raw: string, ctx: FilterContext): Predicate {
   if (s === "no priority") return (t) => t.priority === 4;
   if (s === "no labels") return (t) => t.labelIds.length === 0;
   if (s === "subtask" || s === "sub-task") return (t) => t.parentId !== null;
+  if (s === "recurring") return (t) => t.recurrence !== null;
 
   if (s.startsWith("@")) {
     const name = s.slice(1).trim();

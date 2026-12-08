@@ -18,6 +18,7 @@ import {
   InboxIcon,
   TagIcon,
   TrashIcon,
+  RepeatIcon,
 } from "../icons";
 import SortableTaskList from "./SortableTaskList";
 import TaskForm from "./TaskForm";
@@ -25,6 +26,7 @@ import TaskRowMenu from "./TaskRowMenu";
 import { priorityColor } from "./priority";
 import type { Label } from "@/types/label";
 import type { Task } from "@/types/task";
+import { capitalize } from "@/utils/recurrence-parser";
 
 type Props = {
   task: Task;
@@ -91,6 +93,7 @@ export default function TaskItem({
             projectId: task.projectId,
             sectionId: task.sectionId,
             labelIds: task.labelIds,
+            recurrence: task.recurrence,
           }}
           lockProject={task.parentId !== null}
           submitLabel="Save"
@@ -106,7 +109,9 @@ export default function TaskItem({
 
   const handleComplete = () => {
     setChecked(true);
-    window.setTimeout(() => void completeTask(task.id), 250);
+    window.setTimeout(() => {
+      void completeTask(task.id).finally(() => setChecked(false));
+    }, 250);
   };
 
   const handleDelete = () => {
@@ -195,9 +200,15 @@ export default function TaskItem({
               {due && (
                 <span
                   className={`flex items-center gap-1 ${DUE_TONE_CLASS[due.tone]}`}
+                  title={
+                    task.recurrence
+                      ? capitalize(task.recurrence.text)
+                      : undefined
+                  }
                 >
                   <CalendarIcon width={14} height={14} />
                   {due.label}
+                  {task.recurrence && <RepeatIcon width={13} height={13} />}
                 </span>
               )}
               {taskLabels.map((l) => (

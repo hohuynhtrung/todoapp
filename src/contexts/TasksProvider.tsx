@@ -15,6 +15,7 @@ import {
   type TasksStatus,
 } from "./tasks-context";
 import type { Task, TaskInput } from "@/types/task";
+import { describeDue, todayISO } from "@/utils/date";
 
 // Task và toàn bộ task con các cấp (task gốc đứng đầu)
 function subtreeOf(items: Task[], rootId: string): Task[] {
@@ -167,14 +168,51 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     [show, refreshTasks],
   );
 
-  // Hoàn thành task cũng hoàn thành mọi task con (như Todoist)
+  // Hoàn thành task cũng hoàn thành mọi task con (như Todoist); task lặp lại thì sang kỳ kế
   const completeTask = useCallback(
     async (id: string) => {
       const subtree = subtreeOf(items, id);
       if (subtree.length === 0) return;
       const task = subtree[0];
-      const removeIds = new Set(subtree.map((t) => t.id));
 
+      // Task lặp lại: không biến mất mà nhảy sang ngày kế (server tính), nên không cập nhật lạc quan
+      if (task.recurrence) {
+        const today = todayISO();
+        try {
+          const { task: updated } = await tasksApi.update(id, {
+            completed: true,
+            today,
+          });
+          setItems((prev) => prev.map((t) => (t.id === id ? updated : t)));
+          void refreshTasks(); // các task con đã hoàn thành được đặt lại cho kỳ mới
+          const label = updated.dueDate
+            ? describeDue(updated.dueDate, today).label
+            : "the next date";
+          show(`Task rescheduled for ${label}`, {
+            actionLabel: "Undo",
+            onAction: () => {
+              // Trả lại ngày hạn cũ (không đụng tới closure cũ của updateTask)
+              tasksApi
+                .update(id, { dueDate: task.dueDate })
+                .then(({ task: restored }) =>
+                  setItems((prev) =>
+                    prev.map((t) => (t.id === id ? restored : t)),
+                  ),
+                )
+                .catch(() =>
+                  show("Couldn’t undo the change.", { tone: "error" }),
+                );
+            },
+          });
+        } catch {
+          show("Couldn’t complete the task. Please try again.", {
+            tone: "error",
+          });
+        }
+        return;
+      }
+
+      const removeIds = new Set(subtree.map((t) => t.id));
       setItems((prev) => prev.filter((t) => !removeIds.has(t.id)));
       try {
         await tasksApi.update(id, { completed: true });
@@ -195,7 +233,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         },
       );
     },
-    [items, show, reopenTask],
+    [items, show, reopenTask, refreshTasks],
   );
 
   const deleteTask = useCallback(

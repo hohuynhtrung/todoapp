@@ -210,3 +210,9 @@ export const GripIcon = (p: IconProps) => (
     />
   </svg>
 );
+
+export const RepeatIcon = (p: IconProps) => (
+  <svg {...base} {...p}>
+    <path d="M17 3.500l3 3-3 3M4 11V9.500a3 3 0 0 1 3-3h13M7 20.500l-3-3 3-3M20 13v1.500a3 3 0 0 1-3 3H4" />
+  </svg>
+);

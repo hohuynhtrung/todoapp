@@ -1,5 +1,7 @@
 import type { Priority } from "@/types/task";
 import { addDays, nextWeekdayISO } from "./date";
+import type { Recurrence } from "./recurrence-core";
+import { findRecurrenceInText } from "./recurrence-parser";
 
 const WEEKDAYS = [
   "sunday",
@@ -42,6 +44,7 @@ export type ParsedQuickAdd = {
   title: string;
   dueDate?: string;
   priority?: Priority;
+  recurrence?: Recurrence;
   labelNames: string[]; // tên nhãn gõ dạng @tên (không có dấu @)
 };
 
@@ -49,14 +52,19 @@ export type ParsedQuickAdd = {
 export function parseQuickAdd(
   input: string,
   today: string,
-  enabled: { date: boolean; priority: boolean; labels: boolean },
+  enabled: {
+    date: boolean;
+    priority: boolean;
+    labels: boolean;
+    recurrence: boolean;
+  },
 ): ParsedQuickAdd {
   let text = input;
   let dueDate: string | undefined;
   let priority: Priority | undefined;
+  let recurrence: Recurrence | undefined;
   const labelNames: string[] = [];
 
-  // Nhãn đi trước để chữ như "@monday" không bị hiểu nhầm là ngày
   if (enabled.labels) {
     const re = /(?:^|\s)@([\p{L}\p{N}_-]+)(?=\s|$)/gu;
     for (const m of text.matchAll(re)) {
@@ -74,6 +82,14 @@ export function parseQuickAdd(
     }
   }
 
+  if (enabled.recurrence) {
+    const found = findRecurrenceInText(text);
+    if (found) {
+      recurrence = found.rule;
+      text = `${text.slice(0, found.index)} ${text.slice(found.index + found.match.length)}`;
+    }
+  }
+
   if (enabled.date) {
     for (const pattern of DATE_PATTERNS) {
       const m = text.match(pattern.re);
@@ -88,5 +104,5 @@ export function parseQuickAdd(
   const title = text.replace(/\s+/g, " ").trim();
   // Chỉ gõ mỗi từ khóa (ví dụ "tomorrow") thì coi đó là tên task
   if (!title) return { title: input.trim(), labelNames: [] };
-  return { title, dueDate, priority, labelNames };
+  return { title, dueDate, priority, recurrence, labelNames };
 }

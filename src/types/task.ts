@@ -1,3 +1,4 @@
+import type { Recurrence } from "@/utils/recurrence-core";
 export type Priority = 1 | 2 | 3 | 4;
 
 export type Task = {
@@ -11,6 +12,7 @@ export type Task = {
   parentId: string | null;
   labelIds: string[];
   position: number;
+  recurrence: Recurrence | null;
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -25,9 +27,13 @@ export type TaskInput = {
   sectionId?: string | null;
   parentId?: string | null;
   labelIds?: string[];
+  recurrence?: Recurrence | null;
 };
 
-export type TaskPatch = Partial<TaskInput> & { completed?: boolean };
+export type TaskPatch = Partial<TaskInput> & {
+  completed?: boolean;
+  today?: string;
+};
 
 export type TaskFormValues = {
   title: string;
@@ -37,4 +43,5 @@ export type TaskFormValues = {
   projectId: string | null;
   sectionId: string | null;
   labelIds: string[];
+  recurrence: Recurrence | null;
 };
