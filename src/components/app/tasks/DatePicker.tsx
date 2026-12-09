@@ -10,9 +10,10 @@ import {
 } from "@/utils/date";
 import { capitalize, parseRecurrence } from "@/utils/recurrence-parser";
 import type { Recurrence } from "@/utils/recurrence-core";
-import { BanIcon, CalendarIcon, RepeatIcon } from "../icons";
+import { BanIcon, BellIcon, CalendarIcon, RepeatIcon } from "../icons";
 
 const PRESETS = [
+  "every hour",
   "every day",
   "every weekday",
   "every week",
@@ -20,36 +21,52 @@ const PRESETS = [
   "every year",
 ];
 
+const REMINDER_OPTIONS = [
+  { minutes: 0, label: "At time of task" },
+  { minutes: 10, label: "10 minutes before" },
+  { minutes: 30, label: "30 minutes before" },
+  { minutes: 60, label: "1 hour before" },
+  { minutes: 1440, label: "1 day before" },
+];
+
 type Props = {
   value: string | null;
+  time: string | null;
+  reminders: number[];
   recurrence: Recurrence | null;
   onChange: (value: string | null) => void;
+  onTimeChange: (time: string | null) => void;
+  onRemindersChange: (minutes: number[]) => void;
   onRecurrenceChange: (rule: Recurrence | null) => void;
   today: string;
 };
 
 export default function DatePicker({
   value,
+  time,
+  reminders,
   recurrence,
   onChange,
+  onTimeChange,
+  onRemindersChange,
   onRecurrenceChange,
   today,
 }: Props) {
   const { open, setOpen, ref, toggle } = usePopover();
   const [repeatText, setRepeatText] = useState("");
   const [repeatError, setRepeatError] = useState("");
-  const due = value ? describeDue(value, today) : null;
+  const due = value ? describeDue(value, today, time) : null;
 
   const pick = (v: string | null) => {
     onChange(v);
-    if (v === null) onRecurrenceChange(null); // bỏ ngày thì cũng bỏ lặp lại
+    if (v === null) onRecurrenceChange(null); // bỏ ngày thì cũng bỏ lặp lại (giờ và nhắc việc tự mất theo)
     setOpen(false);
   };
 
   const applyRepeat = (text: string) => {
     const rule = parseRecurrence(text);
     if (!rule) {
-      setRepeatError("Try “every monday” or “every 2 weeks”.");
+      setRepeatError("Try “every monday” or “every 2 hours”.");
       return;
     }
     setRepeatError("");
@@ -57,6 +74,13 @@ export default function DatePicker({
     onRecurrenceChange(rule);
     setOpen(false);
   };
+
+  const toggleReminder = (minutes: number) =>
+    onRemindersChange(
+      reminders.includes(minutes)
+        ? reminders.filter((m) => m !== minutes)
+        : [...reminders, minutes],
+    );
 
   const hint = (iso: string) =>
     `${formatWeekday(iso, false)} ${formatMonthDay(iso)}`;
@@ -84,10 +108,12 @@ export default function DatePicker({
   ];
 
   const buttonLabel = recurrence
-    ? capitalize(recurrence.text)
+    ? `${capitalize(recurrence.text)}${time ? ` · ${time}` : ""}`
     : due
       ? due.label
       : "Date";
+
+  const section = "border-t border-[#202020]/10 px-3 py-2";
 
   return (
     <div ref={ref} className="relative">
@@ -96,7 +122,7 @@ export default function DatePicker({
         onClick={toggle}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`flex h-7 max-w-60 items-center gap-1.5 rounded-md border border-[#202020]/20 px-2 text-[13px] hover:bg-[#202020]/4 ${
+        className={`flex h-7 max-sw-65 items-center gap-1.5 rounded-md border border-[#202020]/20 px-2 text-[13px] hover:bg-[#202020]/4 ${
           due ? DUE_TONE_CLASS[due.tone] : "text-[#202020]/60"
         }`}
       >
@@ -111,8 +137,8 @@ export default function DatePicker({
       {open && (
         <div
           role="dialog"
-          aria-label="Due date and repeat"
-          className="absolute left-0 top-full z-30 mt-1 w-72 rounded-lg border border-[#202020]/10 bg-white py-1 shadow-lg"
+          aria-label="Due date, time, reminders and repeat"
+          className="absolute left-0 top-full z-30 mt-1 max-h-[70vh] w-72 overflow-y-auto rounded-lg border border-[#202020]/10 bg-white py-1 shadow-lg"
         >
           {options.map((o) => (
             <button
@@ -138,7 +164,7 @@ export default function DatePicker({
             No date
           </button>
 
-          <div className="border-t border-[#202020]/10 px-3 py-2">
+          <div className={section}>
             <label className="block text-[12px] text-[#202020]/60">
               Pick a date
               <input
@@ -155,7 +181,62 @@ export default function DatePicker({
             </label>
           </div>
 
-          <div className="border-t border-[#202020]/10 px-3 py-2">
+          <div className={section}>
+            <label
+              className="block text-[12px] text-[#202020]/60"
+              htmlFor="due-time"
+            >
+              Time
+            </label>
+            <div className="mt-1 flex items-center gap-2">
+              <input
+                id="due-time"
+                type="time"
+                value={time ?? ""}
+                onChange={(e) => onTimeChange(e.target.value || null)}
+                className="w-32 rounded-md border border-[#202020]/20 px-2 py-1 text-[14px] text-[#202020]"
+              />
+              {time && (
+                <button
+                  type="button"
+                  onClick={() => onTimeChange(null)}
+                  className="text-[12px] text-[#c4302b] underline"
+                >
+                  Clear time
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className={section}>
+            <p className="flex items-center gap-1.5 text-[12px] text-[#202020]/60">
+              <BellIcon width={14} height={14} />
+              Reminders
+            </p>
+            {time ? (
+              <ul className="mt-1.5 space-y-0.5">
+                {REMINDER_OPTIONS.map((r) => (
+                  <li key={r.minutes}>
+                    <label className="flex cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-[13px] hover:bg-[#202020]/5">
+                      <input
+                        type="checkbox"
+                        checked={reminders.includes(r.minutes)}
+                        onChange={() => toggleReminder(r.minutes)}
+                        className="h-4 w-4 accent-[#dc4c3e]"
+                      />
+                      {r.label}
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-[12px] text-[#202020]/50">
+                Set a time to add reminders.
+              </p>
+            )}
+          </div>
+
+          <div className={section}>
             <p className="flex items-center gap-1.5 text-[12px] text-[#202020]/60">
               <RepeatIcon width={14} height={14} />
               Repeat
@@ -180,7 +261,7 @@ export default function DatePicker({
                     applyRepeat(repeatText);
                   }
                 }}
-                placeholder="e.g. every 2 weeks"
+                placeholder="e.g. every 2 hours"
                 aria-label="Repeat rule"
                 className="min-w-0 flex-1 rounded-md border border-[#202020]/20 px-2 py-1 text-[13px] outline-none focus:border-[#202020]/50"
               />

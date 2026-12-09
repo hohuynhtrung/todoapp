@@ -4,17 +4,27 @@ import type { Task } from "@/types/task";
 export const sortByPriority = (tasks: Task[]) =>
   [...tasks].sort((a, b) => a.priority - b.priority);
 
+const byTime = (a: Task, b: Task) => {
+  if (a.dueTime && b.dueTime) return a.dueTime.localeCompare(b.dueTime);
+  if (a.dueTime) return -1;
+  if (b.dueTime) return 1;
+  return 0;
+};
+
 export const overdueTasks = (tasks: Task[], today: string) =>
   tasks
     .filter((t) => t.dueDate !== null && t.dueDate < today)
     .sort(
       (a, b) =>
         (a.dueDate ?? "").localeCompare(b.dueDate ?? "") ||
+        byTime(a, b) ||
         a.priority - b.priority,
     );
 
 export const tasksDueOn = (tasks: Task[], date: string) =>
-  sortByPriority(tasks.filter((t) => t.dueDate === date));
+  tasks
+    .filter((t) => t.dueDate === date)
+    .sort((a, b) => byTime(a, b) || a.priority - b.priority);
 
 // [["2026-12-10", [task, ...]], ...] sắp theo ngày tăng dần
 export function groupByDate(tasks: Task[]): [string, Task[]][] {

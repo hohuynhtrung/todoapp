@@ -13,6 +13,7 @@ import { LabelsProvider } from "@/contexts/LabelsProvider";
 import { FiltersProvider } from "@/contexts/FiltersProvider";
 import AppDndProvider from "@/components/app/dnd/AppDndProvider";
 import { SectionsProvider } from "@/contexts/SectionsProvider";
+import { NotificationsProvider } from "@/contexts/NotificationsProvider";
 
 function AppShell() {
   const sidebar = useResizableSidebar();
@@ -63,19 +64,21 @@ function AppShell() {
 export default function AppLayout() {
   return (
     <ToastProvider>
-      <TasksProvider>
-        <ProjectsProvider>
-          <SectionsProvider>
-            <LabelsProvider>
-              <FiltersProvider>
-                <QuickAddProvider>
-                  <AppShell />
-                </QuickAddProvider>
-              </FiltersProvider>
-            </LabelsProvider>
-          </SectionsProvider>
-        </ProjectsProvider>
-      </TasksProvider>
+      <NotificationsProvider>
+        <TasksProvider>
+          <ProjectsProvider>
+            <SectionsProvider>
+              <LabelsProvider>
+                <FiltersProvider>
+                  <QuickAddProvider>
+                    <AppShell />
+                  </QuickAddProvider>
+                </FiltersProvider>
+              </LabelsProvider>
+            </SectionsProvider>
+          </ProjectsProvider>
+        </TasksProvider>
+      </NotificationsProvider>
     </ToastProvider>
   );
 }

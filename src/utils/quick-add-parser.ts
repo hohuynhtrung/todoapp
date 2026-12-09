@@ -13,6 +13,7 @@ const WEEKDAYS = [
   "saturday",
 ];
 const WD = WEEKDAYS.join("|");
+const pad = (n: number) => String(n).padStart(2, "0");
 
 type DatePattern = {
   re: RegExp;
@@ -40,9 +41,38 @@ const DATE_PATTERNS: DatePattern[] = [
   },
 ];
 
+// Giờ: "3pm", "3:30 pm", "at 9am", "15:30", "at 09:05"
+function extractTime(text: string): { time: string; text: string } | null {
+  let m = text.match(
+    /(?:^|\s)(?:at\s+)?(\d{1,2})(?::([0-5]\d))?\s*(am|pm)(?=\s|$|[.,;!?])/i,
+  );
+  if (m) {
+    let hour = Number(m[1]);
+    if (hour >= 1 && hour <= 12) {
+      const pm = m[3].toLowerCase() === "pm";
+      if (hour === 12) hour = pm ? 12 : 0;
+      else if (pm) hour += 12;
+      return {
+        time: `${pad(hour)}:${m[2] ?? "00"}`,
+        text: text.replace(m[0], " "),
+      };
+    }
+  }
+  m = text.match(
+    /(?:^|\s)(?:at\s+)?([01]?\d|2[0-3]):([0-5]\d)(?=\s|$|[.,;!?])/,
+  );
+  if (m)
+    return {
+      time: `${pad(Number(m[1]))}:${m[2]}`,
+      text: text.replace(m[0], " "),
+    };
+  return null;
+}
+
 export type ParsedQuickAdd = {
   title: string;
   dueDate?: string;
+  dueTime?: string;
   priority?: Priority;
   recurrence?: Recurrence;
   labelNames: string[]; // tên nhãn gõ dạng @tên (không có dấu @)
@@ -57,10 +87,12 @@ export function parseQuickAdd(
     priority: boolean;
     labels: boolean;
     recurrence: boolean;
+    time: boolean;
   },
 ): ParsedQuickAdd {
   let text = input;
   let dueDate: string | undefined;
+  let dueTime: string | undefined;
   let priority: Priority | undefined;
   let recurrence: Recurrence | undefined;
   const labelNames: string[] = [];
@@ -90,6 +122,14 @@ export function parseQuickAdd(
     }
   }
 
+  if (enabled.time) {
+    const found = extractTime(text);
+    if (found) {
+      dueTime = found.time;
+      text = found.text;
+    }
+  }
+
   if (enabled.date) {
     for (const pattern of DATE_PATTERNS) {
       const m = text.match(pattern.re);
@@ -104,5 +144,5 @@ export function parseQuickAdd(
   const title = text.replace(/\s+/g, " ").trim();
   // Chỉ gõ mỗi từ khóa (ví dụ "tomorrow") thì coi đó là tên task
   if (!title) return { title: input.trim(), labelNames: [] };
-  return { title, dueDate, priority, recurrence, labelNames };
+  return { title, dueDate, dueTime, priority, recurrence, labelNames };
 }

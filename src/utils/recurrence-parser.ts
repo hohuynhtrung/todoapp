@@ -31,6 +31,7 @@ const DAY_ALIASES: Record<string, number> = {
 };
 
 const SHORTHAND: Record<string, string> = {
+  hourly: "every hour",
   daily: "every day",
   weekly: "every week",
   monthly: "every month",
@@ -104,10 +105,10 @@ export function parseRecurrence(input: string): Recurrence | null {
   if (rest === "last day")
     return make({ freq: "month", interval: 1, monthDay: -1 });
 
-  let m = rest.match(/^other (day|week|month|year)$/);
+  let m = rest.match(/^other (hour|day|week|month|year)$/);
   if (m) return make({ freq: m[1] as Recurrence["freq"], interval: 2 });
 
-  m = rest.match(/^(?:(\d{1,3}) )?(day|week|month|year)s?$/);
+  m = rest.match(/^(?:(\d{1,3}) )?(hour|day|week|month|year)s?$/);
   if (m) {
     const n = m[1] ? Number(m[1]) : 1;
     if (n < 1 || n > 366) return null;

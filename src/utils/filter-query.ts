@@ -62,6 +62,8 @@ function termPredicate(raw: string, ctx: FilterContext): Predicate {
   if (s === "overdue" || s === "od")
     return (t) => t.dueDate !== null && t.dueDate < today;
   if (s === "no date" || s === "no due date") return (t) => t.dueDate === null;
+  if (s === "no time") return (t) => t.dueTime === null;
+  if (s === "has time") return (t) => t.dueTime !== null;
 
   const days = s.match(/^(?:next\s+)?(\d{1,3})\s+days?$/);
   if (days) {
@@ -189,6 +191,9 @@ export function sortFilterResults(tasks: Task[]) {
       if (b.dueDate === null) return -1;
       return a.dueDate.localeCompare(b.dueDate);
     }
-    return a.priority - b.priority;
+    return (
+      (a.dueTime ?? "99:99").localeCompare(b.dueTime ?? "99:99") ||
+      a.priority - b.priority
+    );
   });
 }

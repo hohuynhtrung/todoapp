@@ -23,6 +23,7 @@ import MoreMenu from "@/components/app/sidebar/MoreMenu";
 import Favorites from "./Favorites";
 import InboxDropTarget from "./InboxDropTarget";
 import DateDropTarget from "./DateDropTarget";
+import { useNotifications } from "@/contexts/notifications-context";
 
 type Props = {
   sidebar: ReturnType<typeof useResizableSidebar>;
@@ -42,6 +43,7 @@ export default function Sidebar({ sidebar, onOpenSearch }: Props) {
     (t) => t.dueDate !== null && t.dueDate <= todayStr,
   ).length;
   const inboxCount = tasks.filter((t) => !t.projectId).length;
+  const { unreadCount } = useNotifications();
 
   return (
     <aside
@@ -72,6 +74,11 @@ export default function Sidebar({ sidebar, onOpenSearch }: Props) {
               }
             >
               <BellIcon />
+              {unreadCount > 0 && (
+                <span className="absolute right-10.5 top-2.5 min-w-4 rounded-full bg-[#dc4c3e] px-1 text-center text-[10px] font-bold leading-4 text-white">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
             </NavLink>
             <IconButton label="Close sidebar" onClick={toggle}>
               <SidebarToggleIcon />

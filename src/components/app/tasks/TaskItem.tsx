@@ -19,6 +19,7 @@ import {
   TagIcon,
   TrashIcon,
   RepeatIcon,
+  BellIcon,
 } from "../icons";
 import SortableTaskList from "./SortableTaskList";
 import TaskForm from "./TaskForm";
@@ -59,7 +60,9 @@ export default function TaskItem({
   const [subFormKey, setSubFormKey] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const due = task.dueDate ? describeDue(task.dueDate, todayISO()) : null;
+  const due = task.dueDate
+    ? describeDue(task.dueDate, todayISO(), task.dueTime)
+    : null;
   const color = priorityColor(task.priority);
   const project = task.projectId
     ? projects.find((p) => p.id === task.projectId)
@@ -89,6 +92,8 @@ export default function TaskItem({
             title: task.title,
             description: task.description,
             dueDate: task.dueDate,
+            dueTime: task.dueTime,
+            reminders: task.reminders,
             priority: task.priority,
             projectId: task.projectId,
             sectionId: task.sectionId,
@@ -209,6 +214,15 @@ export default function TaskItem({
                   <CalendarIcon width={14} height={14} />
                   {due.label}
                   {task.recurrence && <RepeatIcon width={13} height={13} />}
+                  {task.reminders.length > 0 && (
+                    <span title="Has reminders">
+                      <BellIcon
+                        width={13}
+                        height={13}
+                        aria-label="Has reminders"
+                      />
+                    </span>
+                  )}
                 </span>
               )}
               {taskLabels.map((l) => (

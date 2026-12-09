@@ -15,7 +15,7 @@ import {
   type TasksStatus,
 } from "./tasks-context";
 import type { Task, TaskInput } from "@/types/task";
-import { describeDue, todayISO } from "@/utils/date";
+import { currentClock, describeDue, todayISO } from "@/utils/date";
 
 // Task và toàn bộ task con các cấp (task gốc đứng đầu)
 function subtreeOf(items: Task[], rootId: string): Task[] {
@@ -182,18 +182,19 @@ export function TasksProvider({ children }: { children: ReactNode }) {
           const { task: updated } = await tasksApi.update(id, {
             completed: true,
             today,
+            now: currentClock(),
           });
           setItems((prev) => prev.map((t) => (t.id === id ? updated : t)));
           void refreshTasks(); // các task con đã hoàn thành được đặt lại cho kỳ mới
           const label = updated.dueDate
-            ? describeDue(updated.dueDate, today).label
+            ? describeDue(updated.dueDate, today, updated.dueTime).label
             : "the next date";
           show(`Task rescheduled for ${label}`, {
             actionLabel: "Undo",
             onAction: () => {
               // Trả lại ngày hạn cũ (không đụng tới closure cũ của updateTask)
               tasksApi
-                .update(id, { dueDate: task.dueDate })
+                .update(id, { dueDate: task.dueDate, dueTime: task.dueTime })
                 .then(({ task: restored }) =>
                   setItems((prev) =>
                     prev.map((t) => (t.id === id ? restored : t)),

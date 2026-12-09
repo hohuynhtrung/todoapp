@@ -7,6 +7,8 @@ export type Task = {
   description: string;
   priority: Priority;
   dueDate: string | null;
+  dueTime: string | null;
+  reminders: number[];
   projectId: string | null;
   sectionId: string | null;
   parentId: string | null;
@@ -23,6 +25,8 @@ export type TaskInput = {
   description?: string;
   priority?: Priority;
   dueDate?: string | null;
+  dueTime?: string | null;
+  reminders?: number[];
   projectId?: string | null;
   sectionId?: string | null;
   parentId?: string | null;
@@ -33,6 +37,7 @@ export type TaskInput = {
 export type TaskPatch = Partial<TaskInput> & {
   completed?: boolean;
   today?: string;
+  now?: string;
 };
 
 export type TaskFormValues = {
@@ -40,6 +45,8 @@ export type TaskFormValues = {
   description: string;
   priority: Priority;
   dueDate: string | null;
+  dueTime: string | null;
+  reminders: number[];
   projectId: string | null;
   sectionId: string | null;
   labelIds: string[];

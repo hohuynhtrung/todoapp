@@ -54,10 +54,17 @@ export const DUE_TONE_CLASS: Record<DueTone, string> = {
   later: "text-[#202020]/60",
 };
 
-// Nhãn ngày đến hạn giống Todoist: Today, Tomorrow, Friday, Dec 12...
+// Giờ hiện tại của máy dạng "HH:mm"
+export const currentClock = () => {
+  const d = new Date();
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+// Nhãn ngày đến hạn giống Todoist: Today, Tomorrow, Friday, Dec 12... kèm giờ nếu có ("Today 15:00")
 export function describeDue(
   iso: string,
   today: string,
+  time?: string | null,
 ): { label: string; tone: DueTone } {
   const diff = diffDays(iso, today);
   const sameYear =
@@ -70,12 +77,33 @@ export function describeDue(
         year: "numeric",
       });
 
-  if (diff === 0) return { label: "Today", tone: "today" };
-  if (diff === 1) return { label: "Tomorrow", tone: "tomorrow" };
-  if (diff === -1) return { label: "Yesterday", tone: "overdue" };
-  if (diff < 0) return { label: dateText, tone: "overdue" };
-  if (diff < 7) return { label: formatWeekday(iso), tone: "week" };
-  return { label: dateText, tone: "later" };
+  let label: string;
+  let tone: DueTone;
+  if (diff === 0) {
+    label = "Today";
+    tone = "today";
+  } else if (diff === 1) {
+    label = "Tomorrow";
+    tone = "tomorrow";
+  } else if (diff === -1) {
+    label = "Yesterday";
+    tone = "overdue";
+  } else if (diff < 0) {
+    label = dateText;
+    tone = "overdue";
+  } else if (diff < 7) {
+    label = formatWeekday(iso);
+    tone = "week";
+  } else {
+    label = dateText;
+    tone = "later";
+  }
+
+  if (time) {
+    label = `${label} ${time}`;
+    if (diff === 0 && time < currentClock()) tone = "overdue"; // hôm nay nhưng đã quá giờ
+  }
+  return { label, tone };
 }
 
 // Tiêu đề từng ngày ở trang Upcoming: "Dec 2 · Tomorrow · Wednesday"
