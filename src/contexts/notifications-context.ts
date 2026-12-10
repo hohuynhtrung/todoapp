@@ -9,10 +9,13 @@ export type NotificationsContextValue = {
   unreadCount: number;
   status: NotificationsStatus;
   permission: DesktopPermission;
+  emailReminders: boolean | null;
   reload: () => Promise<void>;
   markRead: (id: string) => Promise<void>;
   markAllRead: () => Promise<void>;
   requestPermission: () => Promise<void>;
+  setEmailReminders: (on: boolean) => Promise<void>;
+  sendTestEmail: () => Promise<void>;
 };
 
 export const NotificationsContext =

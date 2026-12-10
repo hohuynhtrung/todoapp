@@ -17,10 +17,10 @@ import ForgotPasswordPage from "@/pages/Auth/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/Auth/ResetPasswordPage";
 import ProjectPage from "@/pages/App/ProjectPage";
 import CompletedPage from "@/pages/App/CompletedPage";
-import ComingSoonPage from "@/pages/App/ComingSoonPage";
 import FiltersLabelsPage from "@/pages/App/FiltersLabelsPage";
 import LabelPage from "@/pages/App/LabelPage";
 import FilterPage from "@/pages/App/FilterPage";
+import SettingsPage from "@/pages/App/SettingsPage";
 
 function App() {
   return (
@@ -60,6 +60,7 @@ function App() {
               <Route path="filters-labels" element={<FiltersLabelsPage />} />
               <Route path="label/:labelId" element={<LabelPage />} />
               <Route path="filter/:filterId" element={<FilterPage />} />
+              <Route path="settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/app/inbox" replace />} />
             </Route>
           </Route>

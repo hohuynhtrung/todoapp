@@ -8,6 +8,7 @@ import NotificationTabs, {
 import NotificationsEmptyState from "@/components/app/notifications/NotificationsEmptyState";
 import TasksGate from "@/components/app/tasks/TasksGate";
 import { useNotifications } from "@/contexts/notifications-context";
+import { Link } from "react-router-dom";
 
 export default function NotificationsPage() {
   const {
@@ -29,6 +30,12 @@ export default function NotificationsPage() {
   return (
     <div className="flex min-h-full flex-col">
       <PageTopBar>
+        <Link
+          to="/app/settings"
+          className="rounded-md px-2 py-1 text-[14px] text-[#202020]/70 hover:bg-[#202020]/[0.07]"
+        >
+          Settings
+        </Link>
         <MarkAllReadButton
           disabled={unreadCount === 0}
           onClick={() => void markAllRead()}
@@ -58,7 +65,7 @@ export default function NotificationsPage() {
         {permission === "denied" && (
           <p className="mt-4 text-[13px] text-[#202020]/55">
             Desktop notifications are blocked. You can allow them in your
-            browser’s site settings.
+            browser's site settings.
           </p>
         )}
 

@@ -37,6 +37,9 @@ const MESSAGES: Record<string, string> = {
   SECTION_NOT_FOUND: "That section no longer exists.",
   SECTION_LIMIT:
     "You've reached the maximum number of sections for this project.",
+  TOO_MANY_REQUESTS: "Please wait a minute before sending another test email.",
+  EMAIL_FAILED:
+    "Couldn't send the email. Please check the mail (SMTP) settings of the server.",
 };
 
 export function getErrorMessage(

@@ -29,6 +29,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<NotificationsStatus>("loading");
   const [permission, setPermission] =
     useState<DesktopPermission>(readPermission);
+  const [emailReminders, setEmailRemindersState] = useState<boolean | null>(
+    null,
+  );
   const known = useRef<Set<string> | null>(null); // null = chưa tải lần nào
 
   // Thông báo mới: hiện trong app, và thông báo desktop nếu được phép và cửa sổ app không được chọn
@@ -79,9 +82,17 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     };
   }, [fetchOnce]);
 
-  // Báo múi giờ lên server một lần mỗi lần mở app
+  // Báo múi giờ lên server một lần mỗi lần mở app, đồng thời lấy cài đặt hiện tại
   useEffect(() => {
-    settingsApi.syncTimeZone().catch(() => {});
+    settingsApi
+      .syncTimeZone()
+      .then((s) => setEmailRemindersState(s.emailReminders))
+      .catch(() => {
+        settingsApi
+          .get()
+          .then((s) => setEmailRemindersState(s.emailReminders))
+          .catch(() => {});
+      });
   }, []);
 
   const reload = useCallback(async () => {
@@ -136,6 +147,25 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     setPermission(readPermission());
   }, []);
 
+  const setEmailReminders = useCallback(
+    async (on: boolean) => {
+      const previous = emailReminders;
+      setEmailRemindersState(on);
+      try {
+        const s = await settingsApi.update({ emailReminders: on });
+        setEmailRemindersState(s.emailReminders);
+      } catch (err) {
+        setEmailRemindersState(previous);
+        throw err;
+      }
+    },
+    [emailReminders],
+  );
+
+  const sendTestEmail = useCallback(async () => {
+    await settingsApi.sendTestEmail();
+  }, []);
+
   const value = useMemo<NotificationsContextValue>(
     () => ({
       notifications: items,
@@ -146,6 +176,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       markRead,
       markAllRead,
       requestPermission,
+      emailReminders,
+      setEmailReminders,
+      sendTestEmail,
     }),
     [
       items,
@@ -156,6 +189,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       markRead,
       markAllRead,
       requestPermission,
+      emailReminders,
+      setEmailReminders,
+      sendTestEmail,
     ],
   );
 
