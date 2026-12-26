@@ -21,6 +21,7 @@ import FiltersLabelsPage from "@/pages/App/FiltersLabelsPage";
 import LabelPage from "@/pages/App/LabelPage";
 import FilterPage from "@/pages/App/FilterPage";
 import SettingsPage from "@/pages/App/SettingsPage";
+import SharedProjectPage from "@/pages/Shared/SharedProjectPage";
 
 function App() {
   return (
@@ -45,6 +46,7 @@ function App() {
               path="/auth/reset-password"
               element={<ResetPasswordPage />}
             />
+            <Route path="/shared/:token" element={<SharedProjectPage />} />
           </Route>
 
           {/* Chưa đăng nhập thì về /auth/login */}
